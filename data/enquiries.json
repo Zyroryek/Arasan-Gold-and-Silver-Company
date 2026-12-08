@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ARS-20261208-3E17",
+    "fullName": "Bharani Dharan",
+    "mobileNumber": "7604969861",
+    "serviceType": "Gold Buying",
+    "message": "I need to buy gold",
+    "submittedAt": "2026-12-08T18:31:01.895Z",
+    "delivery": {
+      "emailSent": false,
+      "whatsappSent": false
+    }
+  }
+]

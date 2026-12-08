@@ -19,7 +19,6 @@ interface HeroVideoProps {
 }
 
 const VIDEO_SRC_4K = '/videos/arasan-brand-film-4k.mp4';
-const VIDEO_SRC_HD = '/videos/arasan-brand-film.mp4';
 const POSTER_SRC_4K = '/videos/arasan-poster-4k.jpg';
 
 export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
@@ -247,7 +246,6 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
           }`}
         >
           <source src={VIDEO_SRC_4K} type="video/mp4" />
-          <source src={VIDEO_SRC_HD} type="video/mp4" />
         </video>
 
         {/* Restrained left-side scrim ONLY when a left-aligned story cue is active.
@@ -365,7 +363,6 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
                 preload="auto"
                 className="h-full w-full object-cover"
               >
-                <source src={VIDEO_SRC_HD} type="video/mp4" />
                 <source src={VIDEO_SRC_4K} type="video/mp4" />
               </video>
 
