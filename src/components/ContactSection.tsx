@@ -90,7 +90,7 @@ export function ContactSection({ onEnquireClick }: ContactSectionProps) {
               </div>
             </div>
 
-            <address className="mt-5 not-italic text-[16px] leading-[1.7] text-[#1D1D1F]/85">
+            <address className="mt-6 not-italic text-[19px] sm:text-[21px] font-normal leading-[1.6] tracking-[-0.01em] text-[#1D1D1F] break-words">
               {BRAND.addressLines.map((line) => (
                 <span key={line} className="block">
                   {line}

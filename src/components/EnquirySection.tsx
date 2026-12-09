@@ -196,7 +196,7 @@ export function EnquirySection({
                   WhatsApp {BRAND.whatsapp.display}
                 </a>
               </div>
-              <p className="pt-2 text-[13.5px] leading-[1.6] text-white/50">
+              <p className="pt-2 text-[15.5px] sm:text-[16.5px] leading-[1.65] text-white/75 break-words">
                 {BRAND.fullAddress}
               </p>
             </div>

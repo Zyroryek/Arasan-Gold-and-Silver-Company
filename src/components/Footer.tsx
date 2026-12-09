@@ -89,7 +89,7 @@ export function Footer() {
             <p className="text-[12px] font-semibold tracking-[0.14em] text-[#6E6E73]">
               Coimbatore Office
             </p>
-            <address className="mt-4 not-italic text-[14px] leading-[1.65] text-[#6E6E73]">
+            <address className="mt-4 not-italic text-[16px] sm:text-[17px] font-normal leading-[1.65] text-[#1D1D1F]/85 break-words">
               {BRAND.fullAddress}
             </address>
 

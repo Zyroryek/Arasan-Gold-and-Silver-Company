@@ -46,7 +46,7 @@ export const NAV_LINKS = [
   { label: 'Gold Selling', href: '#gold-selling' },
   { label: 'Silver Selling', href: '#silver-selling' },
   { label: 'Our Process', href: '#our-process' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Contact us', href: '#contact' },
 ] as const;
 
 export interface HeroStoryCue {
@@ -172,8 +172,8 @@ export const SILVER_CATEGORIES: BuyingCategory[] = [
     id: 'silver-utensils',
     title: 'Silver Utensils',
     subtitle: 'Silver tumblers, bowls, plates, and household utensils weighed with precision',
-    image: '/src/assets/images/silver_utensils_editorial_1796800469059.jpg',
-    alt: 'Polished traditional pure silver tumbler, bowl, and serving spoon on a matte white porcelain plinth',
+    image: '/src/assets/images/silver_utensils_pooja_editorial_1796823530553.jpg',
+    alt: 'Collection of traditional Indian pure silver utensils and pooja items including silver plates, bowls, tumbler, pot, standing kuthu vilakku lamps, diya lamps, and silver pooja vessels on a neutral stone plinth',
     serviceType: 'Silver Selling',
     enquiryPrompt: 'I would like to enquire about selling silver utensils.',
   },

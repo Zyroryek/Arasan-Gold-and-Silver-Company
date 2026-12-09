@@ -114,7 +114,7 @@ export function AboutSection() {
         {/* Spacious hairline-separated statistics row (no bulky boxes) */}
         <div className="about-stats-row mt-20 sm:mt-24 pt-14 sm:pt-16 border-t border-[#EDEDEF] grid grid-cols-1 sm:grid-cols-2 gap-12 sm:gap-16">
           <div className="about-reveal">
-            <div className="font-serif text-[64px] sm:text-[82px] lg:text-[92px] font-medium leading-none tracking-[-0.03em] text-[#1D1D1F] tabular-nums">
+            <div className="font-times text-[46px] sm:text-[54px] lg:text-[58px] font-normal leading-[1.08] tracking-normal text-[#1D1D1F]">
               {yearsCount}
               <span className="text-[#A9874F]">+</span>
             </div>
@@ -127,7 +127,7 @@ export function AboutSection() {
           </div>
 
           <div className="about-reveal sm:border-l sm:border-[#EDEDEF] sm:pl-14 lg:pl-16">
-            <div className="font-serif text-[64px] sm:text-[82px] lg:text-[92px] font-medium leading-none tracking-[-0.03em] text-[#1D1D1F] tabular-nums">
+            <div className="font-times text-[46px] sm:text-[54px] lg:text-[58px] font-normal leading-[1.08] tracking-normal text-[#1D1D1F]">
               {customersCount.toLocaleString('en-IN')}
               <span className="text-[#A9874F]">+</span>
             </div>

@@ -7,6 +7,13 @@ interface NavbarProps {
   isFinalRevealActive: boolean;
 }
 
+const PRIMARY_NAV_LINKS = NAV_LINKS.filter((link) => link.href !== '#contact');
+const CONTACT_NAV_LINK =
+  NAV_LINKS.find((link) => link.href === '#contact') || {
+    label: 'Contact us',
+    href: '#contact',
+  };
+
 export function Navbar({ isFinalRevealActive }: NavbarProps) {
   const [scrollY, setScrollY] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -23,7 +30,6 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
         document.documentElement.scrollHeight - document.documentElement.clientHeight;
       setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
 
-      // Determine active nav section and surface tone based on viewport center/top
       const probeY = 96;
       const themedSections = document.querySelectorAll<HTMLElement>('[data-nav-theme]');
       let detectedTone: 'dark' | 'light' = 'dark';
@@ -71,6 +77,7 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
   }, [mobileMenuOpen]);
 
   const isAtTopHero = scrollY < 48;
+  const isDarkSurface = isAtTopHero || surfaceTone === 'dark';
   const hideForFinalReveal = isFinalRevealActive && scrollY < 120 && !mobileMenuOpen;
 
   const glassClass = isAtTopHero
@@ -88,9 +95,11 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
     }
   };
 
+  const isContactActive = activeSection === CONTACT_NAV_LINK.href;
+
   return (
     <>
-      {/* Subtle scroll progress hairline (hidden at top hero to keep film pristine) */}
+      {/* Subtle scroll progress hairline */}
       <div
         aria-hidden="true"
         className={`fixed top-0 left-0 right-0 z-50 h-[2px] pointer-events-none transition-opacity duration-500 ${
@@ -104,23 +113,23 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
       </div>
 
       <header
-        className={`fixed top-3 sm:top-4 left-0 right-0 z-40 px-4 sm:px-6 transition-all duration-700 ease-out ${
+        className={`fixed top-3 sm:top-4 left-0 right-0 z-40 px-3 sm:px-6 transition-all duration-700 ease-out ${
           hideForFinalReveal
             ? 'opacity-0 -translate-y-2 pointer-events-none'
             : 'opacity-100 translate-y-0'
         }`}
       >
         <div
-          className={`mx-auto flex h-[54px] sm:h-[58px] max-w-[1200px] items-center justify-between gap-8 rounded-full px-5 sm:px-7 transition-all duration-500 ${glassClass}`}
+          className={`mx-auto flex h-[56px] sm:h-[62px] max-w-[1260px] items-center justify-between gap-4 lg:gap-6 rounded-full px-4 sm:px-7 transition-all duration-500 ${glassClass}`}
         >
-          {/* Zone 1: Clean official emblem + single wordmark */}
+          {/* Zone 1: Official emblem + bold logo-matched ARASAN wordmark */}
           <a
             href="#home"
             onClick={(e) => {
               e.preventDefault();
               handleNavLinkClick('#home');
             }}
-            className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm"
+            className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm"
             aria-label={BRAND.name}
           >
             <img
@@ -129,17 +138,17 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
               aria-hidden="true"
               className="h-7 w-7 rounded-lg border border-[#C6A66B]/35 object-cover shrink-0"
             />
-            <span className="font-logo text-[18px] sm:text-[20px] font-bold tracking-[0.2em]">
+            <span className="font-logo text-[17px] sm:text-[20px] font-bold tracking-[0.18em] sm:tracking-[0.2em]">
               {BRAND.shortName}
             </span>
           </a>
 
-          {/* Zone 2: Clean single-line navigation links */}
+          {/* Zone 2: Enlarged, clean desktop navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-7 text-[13.5px] font-medium"
+            className="hidden lg:flex items-center gap-5 xl:gap-7 text-[15px] xl:text-[15.5px] font-normal"
           >
-            {NAV_LINKS.map((link) => {
+            {PRIMARY_NAV_LINKS.map((link) => {
               const isActive = activeSection === link.href;
               return (
                 <a
@@ -150,13 +159,13 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
                     handleNavLinkClick(link.href);
                   }}
                   className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm ${
-                    isAtTopHero || surfaceTone === 'dark'
+                    isDarkSurface
                       ? isActive
-                        ? 'text-white'
-                        : 'text-white/72 hover:text-white'
+                        ? 'text-white font-medium'
+                        : 'text-white/80 hover:text-white'
                       : isActive
-                        ? 'text-[#1D1D1F]'
-                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                        ? 'text-[#1D1D1F] font-medium'
+                        : 'text-[#4A4A4F] hover:text-[#1D1D1F]'
                   }`}
                 >
                   {link.label}
@@ -171,19 +180,72 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
             })}
           </nav>
 
-          {/* Zone 3: Direct call action + Mobile menu button */}
+          {/* Zone 3: Contact us grouped directly beside clickable 99448 89242 (Desktop) + Compact Mobile Controls */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Desktop grouped Contact us | 99448 89242 */}
+            <div
+              className={`hidden lg:inline-flex items-center gap-3.5 rounded-full px-4 py-1.5 transition-colors ${
+                isDarkSurface
+                  ? 'border border-white/15 bg-white/[0.06]'
+                  : 'border border-black/[0.08] bg-black/[0.03]'
+              }`}
+            >
+              <a
+                href={CONTACT_NAV_LINK.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavLinkClick(CONTACT_NAV_LINK.href);
+                }}
+                className={`relative py-0.5 text-[15px] xl:text-[15.5px] whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm ${
+                  isDarkSurface
+                    ? isContactActive
+                      ? 'text-white font-medium'
+                      : 'text-white/88 hover:text-white'
+                    : isContactActive
+                      ? 'text-[#1D1D1F] font-medium'
+                      : 'text-[#1D1D1F]/85 hover:text-[#1D1D1F]'
+                }`}
+              >
+                {CONTACT_NAV_LINK.label}
+                {isContactActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 right-0 -bottom-0.5 h-[1.5px] bg-[#C6A66B] rounded-full"
+                  />
+                )}
+              </a>
+
+              <span
+                aria-hidden="true"
+                className={`h-4 w-px shrink-0 ${isDarkSurface ? 'bg-white/25' : 'bg-[#1D1D1F]/20'}`}
+              />
+
+              <a
+                href="tel:+919944889242"
+                aria-label="Call ARASAN on 99448 89242"
+                className={`inline-flex items-center gap-1.5 text-[15px] xl:text-[15.5px] font-medium tabular-nums whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm ${
+                  isDarkSurface
+                    ? 'text-[#E4D0A3] hover:text-white'
+                    : 'text-[#1D1D1F] hover:text-[#A9874F]'
+                }`}
+              >
+                <Phone className="h-3.5 w-3.5 shrink-0 text-[#C6A66B]" />
+                99448 89242
+              </a>
+            </div>
+
+            {/* Mobile top-bar quick call pill (clean, overflow-safe on 360px screens) */}
             <a
               href="tel:+919944889242"
-              aria-label="Call ARASAN on 9944889242"
-              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full px-3.5 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold tabular-nums whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] ${
-                isAtTopHero || surfaceTone === 'dark'
+              aria-label="Call ARASAN on 99448 89242"
+              className={`lg:hidden inline-flex items-center justify-center gap-1.5 rounded-full px-3 sm:px-4 py-1.5 text-[13px] sm:text-[14px] font-medium tabular-nums whitespace-nowrap shrink-0 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] ${
+                isDarkSurface
                   ? 'bg-white/95 text-[#050505] hover:bg-[#E4D0A3]'
                   : 'bg-[#1D1D1F] text-white hover:bg-[#323236]'
               }`}
             >
               <Phone className="h-3.5 w-3.5 shrink-0 text-[#A9874F]" />
-              9944889242
+              99448 89242
             </a>
 
             <button
@@ -191,8 +253,8 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              className={`lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] ${
-                isAtTopHero || surfaceTone === 'dark'
+              className={`lg:hidden inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] ${
+                isDarkSurface
                   ? 'text-white hover:bg-white/10'
                   : 'text-[#1D1D1F] hover:bg-black/5'
               }`}
@@ -224,7 +286,7 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
               className="mx-4 mt-[82px] rounded-3xl liquid-glass-dark p-6 text-white"
             >
               <div className="flex flex-col divide-y divide-white/10">
-                {NAV_LINKS.map((link) => (
+                {PRIMARY_NAV_LINKS.map((link) => (
                   <a
                     key={link.href}
                     href={link.href}
@@ -232,25 +294,39 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
                       e.preventDefault();
                       handleNavLinkClick(link.href);
                     }}
-                    className={`py-3.5 text-[16px] font-medium transition-colors ${
-                      activeSection === link.href ? 'text-[#E4D0A3]' : 'text-white/85'
+                    className={`py-3.5 text-[17px] font-normal transition-colors ${
+                      activeSection === link.href ? 'text-[#E4D0A3] font-medium' : 'text-white/90'
                     }`}
                   >
                     {link.label}
                   </a>
                 ))}
-              </div>
 
-              <div className="mt-6 flex flex-col gap-3">
-                <a
-                  href="tel:+919944889242"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Call ARASAN on 9944889242"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C6A66B] py-3.5 text-center text-[14px] font-semibold tabular-nums text-[#050505] transition-colors hover:bg-[#E4D0A3] cursor-pointer"
-                >
-                  <Phone className="h-4 w-4" />
-                  9944889242
-                </a>
+                {/* Grouped Contact us + clickable 99448 89242 */}
+                <div className="py-4 flex flex-wrap items-center justify-between gap-3">
+                  <a
+                    href={CONTACT_NAV_LINK.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavLinkClick(CONTACT_NAV_LINK.href);
+                    }}
+                    className={`text-[17px] transition-colors ${
+                      isContactActive ? 'text-[#E4D0A3] font-medium' : 'text-white/90'
+                    }`}
+                  >
+                    {CONTACT_NAV_LINK.label}
+                  </a>
+
+                  <a
+                    href="tel:+919944889242"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-label="Call ARASAN on 99448 89242"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#C6A66B] px-4 py-2 text-[14.5px] font-semibold tabular-nums text-[#050505] transition-colors hover:bg-[#E4D0A3]"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    99448 89242
+                  </a>
+                </div>
               </div>
             </motion.nav>
           </motion.div>

@@ -8,25 +8,36 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import {
-  FINAL_REVEAL_CLEAR_TIME,
-  HERO_STORY_CUES,
-  type HeroStoryCue,
-} from '../data/arasanData';
+import { FINAL_REVEAL_CLEAR_TIME } from '../data/arasanData';
 
 interface HeroVideoProps {
   onFinalRevealChange: (isFinalReveal: boolean) => void;
 }
 
-const VIDEO_SRC = '/assets/aistudio/VID-20261209-WA0031_1__eb7d1846.mp4';
-const POSTER_SRC = '/videos/arasan-poster.jpg';
+/**
+ * Verified uploaded video assets:
+ * - Desktop (>= 768px, 16:9, 3840x2160, 23.5s): /assets/aistudio/VID-20261209-WA0031_1__eb7d1846.mp4
+ * - Mobile (< 768px, 9:16, 1512x2688, 26.03s): /assets/aistudio/VN20261209_184721_808f09cb.mp4
+ */
+const DESKTOP_VIDEO_SRC = '/assets/aistudio/VID-20261209-WA0031_1__eb7d1846.mp4';
+const MOBILE_VIDEO_SRC = '/assets/aistudio/VN20261209_184721_808f09cb.mp4';
+const DESKTOP_POSTER_SRC = '/videos/arasan-poster.jpg';
+const MOBILE_POSTER_SRC = '/videos/arasan-poster-mobile.jpg';
+
+const MOBILE_MEDIA_QUERY = '(max-width: 767px)';
+
+function getInitialIsMobile(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+}
 
 export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const miniVideoRef = useRef<HTMLVideoElement | null>(null);
   const rafRef = useRef<number | null>(null);
+  const resumeTimeRef = useRef<number>(0);
 
-  const [activeCue, setActiveCue] = useState<HeroStoryCue | null>(null);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(getInitialIsMobile);
   const [isFinalReveal, setIsFinalReveal] = useState(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -35,7 +46,36 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
   const [miniDismissed, setMiniDismissed] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
+  const usingDedicatedMobileVideo = isMobileViewport;
+  const activeVideoSrc = usingDedicatedMobileVideo ? MOBILE_VIDEO_SRC : DESKTOP_VIDEO_SRC;
+  const activePosterSrc = usingDedicatedMobileVideo ? MOBILE_POSTER_SRC : DESKTOP_POSTER_SRC;
+
   const showFloatingPlayer = scrolledPastHero && !miniDismissed && !autoplayBlocked;
+
+  // Responsive viewport detection for < 768px vs >= 768px (handles resize + mobile orientation changes)
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const updateViewport = () => {
+      const nextIsMobile = mq.matches;
+      setIsMobileViewport((prev) => {
+        if (prev !== nextIsMobile) {
+          if (heroVideoRef.current) {
+            resumeTimeRef.current = heroVideoRef.current.currentTime || 0;
+          }
+          setVideoReady(false);
+        }
+        return nextIsMobile;
+      });
+    };
+
+    updateViewport();
+    mq.addEventListener('change', updateViewport);
+    window.addEventListener('orientationchange', updateViewport, { passive: true });
+    return () => {
+      mq.removeEventListener('change', updateViewport);
+      window.removeEventListener('orientationchange', updateViewport);
+    };
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,10 +89,10 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
     onFinalRevealChange(isFinalReveal);
   }, [isFinalReveal, onFinalRevealChange]);
 
-  // Track when user scrolls down past the hero so the continuous cinema dock glides in
+  // Track when user scrolls past the hero so the continuous floating cinema player glides in
   useEffect(() => {
     const onScroll = () => {
-      const threshold = Math.max(420, window.innerHeight * 0.68);
+      const threshold = Math.max(360, window.innerHeight * 0.65);
       setScrolledPastHero(window.scrollY > threshold);
     };
     onScroll();
@@ -64,72 +104,95 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
     };
   }, []);
 
-  const syncStoryState = useCallback((currentTime: number) => {
-    const inFinalReveal = currentTime >= FINAL_REVEAL_CLEAR_TIME;
-    setIsFinalReveal(inFinalReveal);
+  const syncRevealState = useCallback(
+    (currentTime: number, duration: number) => {
+      const clearThreshold = usingDedicatedMobileVideo
+        ? Number.isFinite(duration) && duration > 4
+          ? duration - 1.5
+          : 24.5
+        : Number.isFinite(duration) && duration > 4
+          ? Math.min(FINAL_REVEAL_CLEAR_TIME, duration - 1.8)
+          : FINAL_REVEAL_CLEAR_TIME;
+      setIsFinalReveal(currentTime >= clearThreshold);
+    },
+    [usingDedicatedMobileVideo]
+  );
 
-    if (inFinalReveal) {
-      setActiveCue(null);
-      return;
-    }
-
-    const matched =
-      HERO_STORY_CUES.find((cue) => currentTime >= cue.start && currentTime <= cue.end) || null;
-    setActiveCue((prev) => (prev?.id === matched?.id ? prev : matched));
-  }, []);
-
-  // Keep the 4K hero film playing continuously across loops & scroll positions
+  // Load only the active viewport's single video source and preserve smooth playback across switches
   useEffect(() => {
     const video = heroVideoRef.current;
     if (!video) return;
 
-    const ensurePlaying = async () => {
+    let cancelled = false;
+
+    const startPlayback = async () => {
       try {
         video.loop = true;
+        if (
+          resumeTimeRef.current > 0 &&
+          Number.isFinite(video.duration) &&
+          resumeTimeRef.current < video.duration
+        ) {
+          video.currentTime = resumeTimeRef.current;
+        }
         if (video.paused) {
           await video.play();
         }
-        setAutoplayBlocked(false);
+        if (!cancelled) {
+          setAutoplayBlocked(false);
+        }
       } catch {
-        setAutoplayBlocked(true);
+        if (!cancelled) {
+          setAutoplayBlocked(true);
+        }
       }
     };
 
-    ensurePlaying();
+    const handleLoadedMetadata = () => {
+      if (
+        resumeTimeRef.current > 0 &&
+        Number.isFinite(video.duration) &&
+        resumeTimeRef.current < video.duration
+      ) {
+        video.currentTime = resumeTimeRef.current;
+      }
+      startPlayback();
+    };
 
-    // Resume automatically if the browser paused an off-screen video on scroll or tab switch
-    const handleVisibilityOrScrollKeepAlive = () => {
+    video.addEventListener('loadedmetadata', handleLoadedMetadata);
+    startPlayback();
+
+    const handleVisibilityKeepAlive = () => {
       if (document.visibilityState === 'visible' && video.paused && !autoplayBlocked) {
         video.play().catch(() => {});
       }
     };
-
-    document.addEventListener('visibilitychange', handleVisibilityOrScrollKeepAlive);
+    document.addEventListener('visibilitychange', handleVisibilityKeepAlive);
 
     const tick = () => {
       if (video && !video.paused) {
-        syncStoryState(video.currentTime);
+        syncRevealState(video.currentTime, video.duration);
       }
       rafRef.current = window.requestAnimationFrame(tick);
     };
-
     rafRef.current = window.requestAnimationFrame(tick);
 
     return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityOrScrollKeepAlive);
+      cancelled = true;
+      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      document.removeEventListener('visibilitychange', handleVisibilityKeepAlive);
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [autoplayBlocked, syncStoryState]);
+  }, [activeVideoSrc, autoplayBlocked, syncRevealState]);
 
-  // Synchronize the continuous floating cinema player with the hero timeline when docked
+  // Synchronize floating continuous player with hero timeline without duplicate audio
   useEffect(() => {
     const heroVideo = heroVideoRef.current;
     const miniVideo = miniVideoRef.current;
 
     if (heroVideo) {
-      // Only one video outputs sound at a time to avoid echo
       heroVideo.muted = showFloatingPlayer ? true : isMuted;
     }
 
@@ -137,7 +200,12 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
 
     const startMini = async () => {
       try {
-        if (heroVideo && Number.isFinite(heroVideo.currentTime)) {
+        if (
+          heroVideo &&
+          Number.isFinite(heroVideo.currentTime) &&
+          Number.isFinite(miniVideo.duration) &&
+          heroVideo.currentTime < miniVideo.duration
+        ) {
           miniVideo.currentTime = heroVideo.currentTime;
         }
         miniVideo.loop = true;
@@ -150,7 +218,7 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
     };
 
     startMini();
-  }, [showFloatingPlayer, isMuted]);
+  }, [showFloatingPlayer, isMuted, activeVideoSrc]);
 
   const handleManualPlay = async () => {
     const video = heroVideoRef.current;
@@ -200,126 +268,91 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Render cue text with subtle champagne-gold emphasis on the final phrase
-  const renderHeadline = (cue: HeroStoryCue) => {
-    if (!cue.accentWord || !cue.headline.endsWith(cue.accentWord)) {
-      return cue.headline;
-    }
-    const lead = cue.headline.slice(0, cue.headline.length - cue.accentWord.length);
-    return (
-      <>
-        <span>{lead}</span>
-        <span className="text-[#E4D0A3] font-serif italic font-normal tracking-normal">
-          {cue.accentWord}
-        </span>
-      </>
-    );
-  };
-
   return (
     <>
       <section
         id="home"
         data-nav-theme="dark"
         aria-label="ARASAN Gold and Silver Buying Company Brand Film"
-        className="relative h-[100svh] min-h-[580px] w-full overflow-hidden bg-[#050505]"
+        className={`relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#050505] ${
+          usingDedicatedMobileVideo
+            ? 'h-[100svh] min-h-[580px] pt-[74px] pb-[64px]'
+            : 'min-h-[62svh] md:h-[100svh] md:min-h-[560px] pt-[78px] pb-[68px] md:pt-[84px] md:pb-[74px]'
+        }`}
       >
-        {/* Uploaded ARASAN brand film playing continuously */}
-        <video
-          ref={heroVideoRef}
-          poster={POSTER_SRC}
-          autoPlay
-          loop
-          muted={showFloatingPlayer ? true : isMuted}
-          playsInline
-          preload="auto"
-          onLoadedData={() => setVideoReady(true)}
-          onTimeUpdate={(e) => syncStoryState(e.currentTarget.currentTime)}
-          onPause={(e) => {
-            // Prevent silent scroll-induced pauses while the page is visible
-            if (document.visibilityState === 'visible' && !autoplayBlocked) {
-              e.currentTarget.play().catch(() => {});
-            }
-          }}
-          className={`h-full w-full object-cover object-center transition-opacity duration-700 ${
-            videoReady ? 'opacity-100' : 'opacity-95'
+        {/* Uncropped, full-frame responsive video container using strict object-fit: contain */}
+        <div
+          className={`relative flex w-full flex-1 min-h-0 items-center justify-center px-2 sm:px-4 md:px-6 ${
+            usingDedicatedMobileVideo ? 'max-h-full' : 'max-w-[1600px] max-h-full'
           }`}
         >
-          <source src={VIDEO_SRC} type="video/mp4" />
-        </video>
+          <div
+            className={`relative flex items-center justify-center overflow-hidden rounded-xl sm:rounded-2xl bg-[#050505] ${
+              usingDedicatedMobileVideo
+                ? 'h-full w-full max-w-[min(100%,calc((100svh-146px)*9/16))] max-h-[calc(100svh-146px)]'
+                : 'w-full max-h-[calc(100svh-158px)] aspect-video'
+            }`}
+          >
+            <video
+              ref={heroVideoRef}
+              src={activeVideoSrc}
+              poster={activePosterSrc}
+              autoPlay
+              loop
+              muted={showFloatingPlayer ? true : isMuted}
+              playsInline
+              preload="metadata"
+              onLoadedData={() => setVideoReady(true)}
+              onCanPlay={() => setVideoReady(true)}
+              onTimeUpdate={(e) =>
+                syncRevealState(e.currentTarget.currentTime, e.currentTarget.duration)
+              }
+              onPause={(e) => {
+                if (document.visibilityState === 'visible' && !autoplayBlocked) {
+                  e.currentTarget.play().catch(() => {});
+                }
+              }}
+              className={`h-full w-full object-contain object-center transition-opacity duration-500 ${
+                videoReady ? 'opacity-100' : 'opacity-90'
+              }`}
+            />
 
-        {/* Restrained left-side scrim ONLY when a left-aligned story cue is active.
-            Clears completely to opacity-0 before the final ARASAN reveal so the logo & necklace stay 100% pure. */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
-            activeCue && !isFinalReveal ? 'opacity-100' : 'opacity-0'
-          }`}
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(5,5,5,0.68) 0%, rgba(5,5,5,0.34) 36%, rgba(5,5,5,0) 64%)',
-          }}
-        />
-
-        {/* Subtle top-edge protection only while nav is visible (disappears before final ARASAN reveal) */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 h-28 transition-opacity duration-700 ${
-            isFinalReveal ? 'opacity-0' : 'opacity-80'
-          }`}
-          style={{
-            background: 'linear-gradient(180deg, rgba(5,5,5,0.48) 0%, rgba(5,5,5,0) 100%)',
-          }}
-        />
-
-        {/* Scene-timed editorial copy placed strictly in left / upper-left negative space */}
-        <div className="pointer-events-none absolute inset-0 mx-auto max-w-[1280px] px-6 sm:px-10 lg:px-12">
-          <AnimatePresence mode="wait">
-            {activeCue && !isFinalReveal && !autoplayBlocked && (
-              <motion.div
-                key={activeCue.id}
-                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
-                animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className={`absolute left-6 sm:left-10 lg:left-12 max-w-[260px] sm:max-w-[380px] lg:max-w-[440px] ${
-                  activeCue.position === 'upper-left'
-                    ? 'top-[15%] sm:top-[16%]'
-                    : 'top-[38%] sm:top-[42%] -translate-y-1/2'
-                }`}
+            {/* Clean, restrained loading indicator while first frame buffers */}
+            {!videoReady && !autoplayBlocked && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-black/20"
               >
-                <p className="text-[30px] sm:text-[42px] lg:text-[52px] font-light leading-[1.08] tracking-[-0.02em] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)]">
-                  {renderHeadline(activeCue)}
-                </p>
-              </motion.div>
+                <span className="h-8 w-8 rounded-full border-2 border-[#C6A66B]/30 border-t-[#E4D0A3] animate-spin" />
+              </div>
             )}
-          </AnimatePresence>
+
+            {/* Graceful Play button ONLY if browser blocks autoplay */}
+            {autoplayBlocked && (
+              <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/35 px-6">
+                <button
+                  type="button"
+                  onClick={handleManualPlay}
+                  className="liquid-glass-dark inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[14px] font-medium tracking-wide text-white transition-transform duration-200 hover:scale-[1.02] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+                >
+                  <Play className="h-4 w-4 fill-[#E4D0A3] text-[#E4D0A3]" />
+                  Play Brand Film
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Autoplay blocked fallback (only rendered if browser prevents muted autoplay) */}
-        {autoplayBlocked && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/35 px-6">
-            <button
-              type="button"
-              onClick={handleManualPlay}
-              className="liquid-glass-dark inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[14px] font-medium tracking-wide text-white transition-transform duration-200 hover:scale-[1.02] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
-            >
-              <Play className="h-4 w-4 fill-[#E4D0A3] text-[#E4D0A3]" />
-              Play Brand Film
-            </button>
-          </div>
-        )}
-
-        {/* Quiet bottom controls during active scenes — both fade out completely BEFORE final ARASAN reveal */}
+        {/* Quiet bottom controls placed cleanly below the video frame — fade out before final logo reveal */}
         <div
-          className={`absolute inset-x-0 bottom-6 sm:bottom-8 z-20 mx-auto flex max-w-[1280px] items-center justify-between px-6 sm:px-10 lg:px-12 pointer-events-none transition-opacity duration-500 ${
+          className={`absolute inset-x-0 bottom-3 sm:bottom-5 z-20 mx-auto flex max-w-[1260px] items-center justify-between px-4 sm:px-8 pointer-events-none transition-opacity duration-500 ${
             !isFinalReveal && !autoplayBlocked ? 'opacity-100' : 'opacity-0'
           }`}
         >
           <button
             type="button"
             onClick={handleScrollNext}
-            className={`liquid-glass-dark inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[12.5px] font-medium text-white/90 transition-colors hover:text-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] ${
+            className={`liquid-glass-dark inline-flex items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-medium text-white/90 transition-colors hover:text-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] ${
               !isFinalReveal && !autoplayBlocked ? 'pointer-events-auto' : 'pointer-events-none'
             }`}
           >
@@ -340,7 +373,7 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
         </div>
       </section>
 
-      {/* Continuous Floating Liquid-Glass Cinema Player while exploring the page */}
+      {/* Continuous Floating Liquid-Glass Cinema Player while exploring the page (strictly object-contain, never cropped) */}
       <AnimatePresence>
         {showFloatingPlayer && (
           <motion.aside
@@ -350,26 +383,25 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
             animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.96 }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 w-[164px] sm:w-[248px] overflow-hidden rounded-2xl border border-[#C6A66B]/30 bg-[#050505]/90 shadow-[0_18px_48px_rgba(0,0,0,0.48)] backdrop-blur-xl"
+            className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 overflow-hidden rounded-2xl border border-[#C6A66B]/30 bg-[#050505]/95 shadow-[0_18px_48px_rgba(0,0,0,0.48)] backdrop-blur-xl ${
+              usingDedicatedMobileVideo ? 'w-[112px] sm:w-[140px]' : 'w-[172px] sm:w-[248px]'
+            }`}
           >
-            <div className="relative aspect-video w-full bg-[#050505]">
+            <div
+              className={`relative w-full bg-[#050505] ${
+                usingDedicatedMobileVideo ? 'aspect-[9/16]' : 'aspect-video'
+              }`}
+            >
               <video
                 ref={miniVideoRef}
-                poster={POSTER_SRC}
+                src={activeVideoSrc}
+                poster={activePosterSrc}
                 autoPlay
                 loop
                 muted={isMuted}
                 playsInline
-                preload="auto"
-                className="h-full w-full object-cover"
-              >
-                <source src={VIDEO_SRC} type="video/mp4" />
-              </video>
-
-              {/* Subtle top vignette for clean icon contrast */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-black/65 to-transparent"
+                preload="metadata"
+                className="h-full w-full object-contain object-center"
               />
 
               {/* Compact controls */}
@@ -378,7 +410,7 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
                   type="button"
                   onClick={handleToggleMute}
                   aria-label={isMuted ? 'Unmute brand film' : 'Mute brand film'}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white/90 backdrop-blur-md transition-colors hover:bg-black/80 hover:text-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white/90 backdrop-blur-md transition-colors hover:bg-black/85 hover:text-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
                 >
                   {isMuted ? (
                     <VolumeX className="h-3.5 w-3.5" />
@@ -391,7 +423,7 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
                   type="button"
                   onClick={handleReturnToHero}
                   aria-label="Return to full-screen brand film"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white/90 backdrop-blur-md transition-colors hover:bg-black/80 hover:text-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white/90 backdrop-blur-md transition-colors hover:bg-black/85 hover:text-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
                 >
                   <Maximize2 className="h-3.5 w-3.5" />
                 </button>
@@ -400,7 +432,7 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
                   type="button"
                   onClick={() => setMiniDismissed(true)}
                   aria-label="Minimize brand film preview"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white/90 backdrop-blur-md transition-colors hover:bg-black/80 hover:text-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white/90 backdrop-blur-md transition-colors hover:bg-black/85 hover:text-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -409,7 +441,7 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
           </motion.aside>
         )}
 
-        {/* Discreet single circular button to restore floating film if user minimized it */}
+        {/* Discreet circular button to restore floating film if user minimized it */}
         {scrolledPastHero && miniDismissed && !autoplayBlocked && (
           <motion.button
             key="reopen-cinema"
