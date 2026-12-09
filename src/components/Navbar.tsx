@@ -120,7 +120,7 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
         }`}
       >
         <div
-          className={`mx-auto flex h-[56px] sm:h-[62px] max-w-[1260px] items-center justify-between gap-4 lg:gap-6 rounded-full px-4 sm:px-7 transition-all duration-500 ${glassClass}`}
+          className={`mx-auto flex h-[56px] sm:h-[62px] lg:h-[66px] max-w-[1260px] lg:max-w-[1320px] items-center justify-between gap-4 lg:gap-7 rounded-full px-4 sm:px-7 lg:px-8 transition-all duration-500 ${glassClass}`}
         >
           {/* Zone 1: Official emblem + bold logo-matched ARASAN wordmark */}
           <a
@@ -146,7 +146,7 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
           {/* Zone 2: Enlarged, clean desktop navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-5 xl:gap-7 text-[15px] xl:text-[15.5px] font-normal"
+            className="hidden lg:flex items-center gap-6 xl:gap-8 text-[16px] xl:text-[16.5px] font-normal"
           >
             {PRIMARY_NAV_LINKS.map((link) => {
               const isActive = activeSection === link.href;
@@ -184,7 +184,7 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Desktop grouped Contact us | 99448 89242 */}
             <div
-              className={`hidden lg:inline-flex items-center gap-3.5 rounded-full px-4 py-1.5 transition-colors ${
+              className={`hidden lg:inline-flex items-center gap-4 rounded-full px-5 py-2 transition-colors ${
                 isDarkSurface
                   ? 'border border-white/15 bg-white/[0.06]'
                   : 'border border-black/[0.08] bg-black/[0.03]'
@@ -196,7 +196,7 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
                   e.preventDefault();
                   handleNavLinkClick(CONTACT_NAV_LINK.href);
                 }}
-                className={`relative py-0.5 text-[15px] xl:text-[15.5px] whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm ${
+                className={`relative py-0.5 text-[16px] xl:text-[16.5px] whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm ${
                   isDarkSurface
                     ? isContactActive
                       ? 'text-white font-medium'
@@ -223,13 +223,13 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
               <a
                 href="tel:+919944889242"
                 aria-label="Call ARASAN on 99448 89242"
-                className={`inline-flex items-center gap-1.5 text-[15px] xl:text-[15.5px] font-medium tabular-nums whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm ${
+                className={`inline-flex items-center gap-1.5 text-[16px] xl:text-[16.5px] font-medium tabular-nums whitespace-nowrap shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm ${
                   isDarkSurface
                     ? 'text-[#E4D0A3] hover:text-white'
                     : 'text-[#1D1D1F] hover:text-[#A9874F]'
                 }`}
               >
-                <Phone className="h-3.5 w-3.5 shrink-0 text-[#C6A66B]" />
+                <Phone className="h-4 w-4 shrink-0 text-[#C6A66B]" />
                 99448 89242
               </a>
             </div>

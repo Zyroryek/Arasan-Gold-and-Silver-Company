@@ -89,8 +89,12 @@ export function Footer() {
             <p className="text-[12px] font-semibold tracking-[0.14em] text-[#6E6E73]">
               Coimbatore Office
             </p>
-            <address className="mt-4 not-italic text-[16px] sm:text-[17px] font-normal leading-[1.65] text-[#1D1D1F]/85 break-words">
+            <address className="mt-4 md:hidden not-italic text-[16px] sm:text-[17px] font-normal leading-[1.65] text-[#1D1D1F]/85 break-words">
               {BRAND.fullAddress}
+            </address>
+            <address className="mt-4 hidden md:block not-italic md:text-[18px] lg:text-[19px] font-normal leading-[1.62] text-[#1D1D1F]/90 break-words">
+              No. 148, 2nd Floor, Salem Complex, Hope College Bus Stop, Peelamedu, Coimbatore –
+              641004.
             </address>
 
             <div className="mt-5 flex flex-col gap-1.5 text-[14px] font-medium text-[#1D1D1F] tabular-nums">

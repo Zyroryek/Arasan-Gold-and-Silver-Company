@@ -112,7 +112,7 @@ export function WhyChooseSection() {
               />
             </svg>
             <span className="h-3.5 w-px bg-black/12" aria-hidden="true" />
-            <span className="text-[14px] font-medium tracking-[-0.01em] text-[#1D1D1F] whitespace-nowrap">
+            <span className="text-[14px] md:text-[15px] font-medium tracking-[-0.01em] text-[#1D1D1F] whitespace-nowrap">
               Highly Google Rated Company
             </span>
           </div>

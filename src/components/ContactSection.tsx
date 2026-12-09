@@ -90,12 +90,17 @@ export function ContactSection({ onEnquireClick }: ContactSectionProps) {
               </div>
             </div>
 
-            <address className="mt-6 not-italic text-[19px] sm:text-[21px] font-normal leading-[1.6] tracking-[-0.01em] text-[#1D1D1F] break-words">
+            <address className="mt-6 md:hidden not-italic text-[19px] sm:text-[21px] font-normal leading-[1.6] tracking-[-0.01em] text-[#1D1D1F] break-words">
               {BRAND.addressLines.map((line) => (
                 <span key={line} className="block">
                   {line}
                 </span>
               ))}
+            </address>
+
+            <address className="mt-6 hidden md:block not-italic md:text-[22px] lg:text-[24px] font-normal leading-[1.58] tracking-[-0.015em] text-[#1D1D1F] break-words">
+              No. 148, 2nd Floor, Salem Complex, Hope College Bus Stop, Peelamedu, Coimbatore –
+              641004.
             </address>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">

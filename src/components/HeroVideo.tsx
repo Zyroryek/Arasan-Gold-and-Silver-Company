@@ -16,10 +16,10 @@ interface HeroVideoProps {
 
 /**
  * Verified responsive video assets:
- * - Desktop (>= 768px, 16:9, 1920x1080, High@L4.1, faststart, 23.54s): /videos/arasan-desktop-hd.mp4
+ * - Desktop (>= 768px, 16:9, 1920x1080, High@L4.1, faststart, 30.71s): /assets/aistudio/VN20261209_201040_cbe74b6f.mp4
  * - Mobile (< 768px, 9:16, 1512x2688, 26.03s): /assets/aistudio/VN20261209_184721_808f09cb.mp4
  */
-const DESKTOP_VIDEO_SRC = '/videos/arasan-desktop-hd.mp4';
+const DESKTOP_VIDEO_SRC = '/assets/aistudio/VN20261209_201040_cbe74b6f.mp4';
 const MOBILE_VIDEO_SRC = '/assets/aistudio/VN20261209_184721_808f09cb.mp4';
 const DESKTOP_POSTER_SRC = '/videos/arasan-poster.jpg';
 const MOBILE_POSTER_SRC = '/videos/arasan-poster-mobile.jpg';
@@ -157,8 +157,8 @@ export const HeroVideo = memo(function HeroVideo({ onFinalRevealChange }: HeroVi
           ? duration - 1.5
           : 24.5
         : Number.isFinite(duration) && duration > 4
-          ? Math.min(FINAL_REVEAL_CLEAR_TIME, duration - 1.8)
-          : FINAL_REVEAL_CLEAR_TIME;
+          ? duration - 2.4
+          : Math.max(FINAL_REVEAL_CLEAR_TIME, 28.3);
       const nextReveal = currentTime >= clearThreshold;
       setIsFinalReveal((prev) => (prev === nextReveal ? prev : nextReveal));
     },
