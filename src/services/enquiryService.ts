@@ -34,8 +34,8 @@ export interface EnquirySubmissionResult {
 }
 
 const VALID_SERVICES: ServiceType[] = [
-  'Gold Buying',
-  'Silver Buying',
+  'Gold Selling',
+  'Silver Selling',
   'Doorstep Enquiry',
   'General Enquiry',
 ];

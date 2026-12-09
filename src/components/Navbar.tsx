@@ -5,10 +5,9 @@ import { BRAND, NAV_LINKS } from '../data/arasanData';
 
 interface NavbarProps {
   isFinalRevealActive: boolean;
-  onEnquireClick: () => void;
 }
 
-export function Navbar({ isFinalRevealActive, onEnquireClick }: NavbarProps) {
+export function Navbar({ isFinalRevealActive }: NavbarProps) {
   const [scrollY, setScrollY] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<string>('#home');
@@ -172,22 +171,20 @@ export function Navbar({ isFinalRevealActive, onEnquireClick }: NavbarProps) {
             })}
           </nav>
 
-          {/* Zone 3: Primary action + Mobile menu button */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onEnquireClick();
-              }}
-              className={`hidden sm:inline-flex items-center justify-center rounded-full px-5 py-2 text-[13px] font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] ${
+          {/* Zone 3: Direct call action + Mobile menu button */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <a
+              href="tel:+919944889242"
+              aria-label="Call ARASAN on 9944889242"
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full px-3.5 sm:px-5 py-2 text-[12px] sm:text-[13px] font-semibold tabular-nums whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] ${
                 isAtTopHero || surfaceTone === 'dark'
                   ? 'bg-white/95 text-[#050505] hover:bg-[#E4D0A3]'
                   : 'bg-[#1D1D1F] text-white hover:bg-[#323236]'
               }`}
             >
-              Enquire Now
-            </button>
+              <Phone className="h-3.5 w-3.5 shrink-0 text-[#A9874F]" />
+              9944889242
+            </a>
 
             <button
               type="button"
@@ -245,25 +242,15 @@ export function Navbar({ isFinalRevealActive, onEnquireClick }: NavbarProps) {
               </div>
 
               <div className="mt-6 flex flex-col gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onEnquireClick();
-                  }}
-                  className="w-full rounded-full bg-[#C6A66B] py-3.5 text-center text-[14px] font-semibold text-[#050505] transition-colors hover:bg-[#E4D0A3] cursor-pointer"
+                <a
+                  href="tel:+919944889242"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Call ARASAN on 9944889242"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C6A66B] py-3.5 text-center text-[14px] font-semibold tabular-nums text-[#050505] transition-colors hover:bg-[#E4D0A3] cursor-pointer"
                 >
-                  Enquire Now
-                </button>
-                <div className="flex items-center justify-center gap-4 pt-2 text-[13px] text-white/75 tabular-nums">
-                  <a
-                    href={BRAND.phones[0].href}
-                    className="inline-flex items-center gap-1.5 hover:text-[#E4D0A3]"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-[#C6A66B]" />
-                    {BRAND.phones[0].display}
-                  </a>
-                </div>
+                  <Phone className="h-4 w-4" />
+                  9944889242
+                </a>
               </div>
             </motion.nav>
           </motion.div>

@@ -57,7 +57,7 @@ export function ContactSection({ onEnquireClick }: ContactSectionProps) {
           </h2>
           <p className="mt-5 text-[17px] sm:text-[19px] leading-[1.6] text-[#6E6E73]">
             Visit our Peelamedu office in Coimbatore or call our team directly for your gold and
-            silver buying enquiry.
+            silver selling enquiry.
           </p>
         </div>
 

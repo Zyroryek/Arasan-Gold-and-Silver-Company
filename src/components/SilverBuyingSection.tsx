@@ -48,7 +48,7 @@ export function SilverBuyingSection({
 
   return (
     <section
-      id="silver-buying"
+      id="silver-selling"
       ref={sectionRef}
       data-nav-theme="light"
       className="bg-white text-[#1D1D1F] py-24 sm:py-32 lg:py-36"
@@ -56,7 +56,7 @@ export function SilverBuyingSection({
       <div className="mx-auto max-w-[1200px] px-6 sm:px-10">
         <div className="max-w-[680px]">
           <p className="silver-reveal text-[12px] font-semibold tracking-[0.16em] text-[#6E6E73]">
-            Silver Buying
+            Silver Selling
           </p>
           <h2 className="silver-reveal mt-4 text-[38px] sm:text-[52px] lg:text-[62px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#1D1D1F]">
             Silver Deserves
@@ -163,13 +163,13 @@ export function SilverBuyingSection({
           <button
             type="button"
             onClick={() =>
-              onEnquireSilver('Silver Buying', activeCategory?.enquiryPrompt)
+              onEnquireSilver('Silver Selling', activeCategory?.enquiryPrompt)
             }
             className="inline-flex items-center justify-center gap-2.5 rounded-full border border-[#1D1D1F] bg-white px-7 py-3.5 text-[14px] font-medium text-[#1D1D1F] whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-[#1D1D1F] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:ring-offset-2"
           >
             {activeCategory
-              ? `Enquire About ${activeCategory.title}`
-              : 'Enquire About Silver Buying'}
+              ? `Enquire About Selling ${activeCategory.title}`
+              : 'Enquire About Silver Selling'}
             <ArrowUpRight className="h-4 w-4" />
           </button>
         </div>

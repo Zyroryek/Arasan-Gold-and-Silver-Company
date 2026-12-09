@@ -18,7 +18,7 @@ interface HeroVideoProps {
   onFinalRevealChange: (isFinalReveal: boolean) => void;
 }
 
-const VIDEO_SRC = '/assets/aistudio/VN20261209_123749_f74abc9e.mp4';
+const VIDEO_SRC = '/assets/aistudio/VID-20261209-WA0022_89587d82.mp4';
 const POSTER_SRC = '/videos/arasan-poster.jpg';
 
 export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {

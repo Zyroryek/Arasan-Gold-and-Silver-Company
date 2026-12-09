@@ -17,7 +17,7 @@ export default function App() {
   const [isFinalRevealActive, setIsFinalRevealActive] = useState(false);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
 
-  const [prefillServiceType, setPrefillServiceType] = useState<ServiceType>('Gold Buying');
+  const [prefillServiceType, setPrefillServiceType] = useState<ServiceType>('Gold Selling');
   const [prefillMessage, setPrefillMessage] = useState('');
   const [prefillVersion, setPrefillVersion] = useState(0);
 
@@ -44,17 +44,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-[#1D1D1F]">
-      <Navbar
-        isFinalRevealActive={isFinalRevealActive}
-        onEnquireClick={() => navigateToEnquiry('General Enquiry')}
-      />
+      <Navbar isFinalRevealActive={isFinalRevealActive} />
 
       <main>
         <HeroVideo onFinalRevealChange={setIsFinalRevealActive} />
 
         <TransitionIntro
-          onExploreServices={() => scrollToElement('gold-buying')}
-          onEnquireClick={() => navigateToEnquiry('Gold Buying')}
+          onExploreServices={() => scrollToElement('gold-selling')}
+          onEnquireClick={() => navigateToEnquiry('Gold Selling')}
         />
 
         <AboutSection />
@@ -79,7 +76,7 @@ export default function App() {
           onEnquireDoorstep={() =>
             navigateToEnquiry(
               'Doorstep Enquiry',
-              'I would like to enquire about doorstep service for gold and silver buying.'
+              'I would like to enquire about doorstep service for gold and silver selling.'
             )
           }
         />

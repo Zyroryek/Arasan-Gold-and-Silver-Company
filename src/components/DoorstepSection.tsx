@@ -68,7 +68,7 @@ export function DoorstepSection({ onEnquireDoorstep }: DoorstepSectionProps) {
             </h2>
 
             <p className="doorstep-reveal mt-6 max-w-[540px] text-[18px] sm:text-[20px] leading-[1.6] text-white/74">
-              Ask our team about doorstep service for your gold and silver buying enquiry.
+              Ask our team about doorstep service for your gold and silver selling enquiry.
             </p>
 
             <div className="doorstep-reveal mt-10 flex flex-wrap items-center gap-5">

@@ -168,7 +168,7 @@ export function EnquirySection({
               Let&apos;s Talk About Your Gold.
             </h2>
             <p className="mt-5 text-[17px] sm:text-[18.5px] leading-[1.65] text-white/70">
-              Connect with ARASAN for professional gold and silver buying enquiries.
+              Connect with ARASAN for professional gold and silver selling enquiries.
             </p>
 
             <div className="mt-12 pt-8 border-t border-white/10 space-y-5">
@@ -548,7 +548,7 @@ export function EnquirySection({
 
                     <div className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                       <p className="text-[12.5px] text-white/50">
-                        Your details are handled confidentially for your buying enquiry.
+                        Your details are handled confidentially for your selling enquiry.
                       </p>
 
                       <button

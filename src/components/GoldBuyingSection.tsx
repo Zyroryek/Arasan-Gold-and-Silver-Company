@@ -48,7 +48,7 @@ export function GoldBuyingSection({
 
   return (
     <section
-      id="gold-buying"
+      id="gold-selling"
       ref={sectionRef}
       data-nav-theme="light"
       className="bg-[#F5F5F7] text-[#1D1D1F] py-24 sm:py-32 lg:py-36"
@@ -58,7 +58,7 @@ export function GoldBuyingSection({
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
           <div className="max-w-[680px]">
             <p className="gold-reveal text-[12px] font-semibold tracking-[0.16em] text-[#A9874F]">
-              Gold Buying
+              Gold Selling
             </p>
             <h2 className="gold-reveal mt-4 text-[38px] sm:text-[52px] lg:text-[62px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#1D1D1F]">
               Your Gold.
@@ -165,20 +165,20 @@ export function GoldBuyingSection({
                 <span className="font-semibold text-[#1D1D1F]">{activeCategory.title}</span>
               </>
             ) : (
-              'Accepted for buying: Gold bangles, necklaces, rings, coins, and other gold ornaments.'
+              'Accepted for selling: Gold bangles, necklaces, rings, coins, and other gold ornaments.'
             )}
           </p>
 
           <button
             type="button"
             onClick={() =>
-              onEnquireGold('Gold Buying', activeCategory?.enquiryPrompt)
+              onEnquireGold('Gold Selling', activeCategory?.enquiryPrompt)
             }
             className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#1D1D1F] px-7 py-3.5 text-[14px] font-medium text-white whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-[#323236] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F7]"
           >
             {activeCategory
-              ? `Enquire About ${activeCategory.title}`
-              : 'Enquire About Gold Buying'}
+              ? `Enquire About Selling ${activeCategory.title}`
+              : 'Enquire About Gold Selling'}
             <ArrowUpRight className="h-4 w-4 text-[#E4D0A3]" />
           </button>
         </div>

@@ -84,7 +84,7 @@ export function AboutSection() {
           {/* Supporting narrative column */}
           <div className="lg:col-span-6 lg:pt-8">
             <p className="about-reveal text-[17px] sm:text-[19px] leading-[1.68] text-[#1D1D1F]/88">
-              {BRAND.tradeName} is committed to professional gold and silver buying services,
+              {BRAND.tradeName} is committed to professional gold and silver selling services,
               transparent evaluation and genuine value.
             </p>
             <p className="about-reveal mt-6 text-[16px] sm:text-[18px] leading-[1.7] text-[#6E6E73]">
@@ -122,7 +122,7 @@ export function AboutSection() {
               Years of Experience
             </p>
             <p className="mt-2 max-w-sm text-[15px] leading-[1.6] text-[#6E6E73]">
-              Dedicated precious-metal buying expertise rooted in precision and transparency.
+              Dedicated precious-metal selling expertise rooted in precision and transparency.
             </p>
           </div>
 

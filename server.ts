@@ -17,8 +17,8 @@ const DATA_DIR = path.resolve(__dirname, 'data');
 const ENQUIRIES_FILE = path.resolve(DATA_DIR, 'enquiries.json');
 
 const ALLOWED_SERVICE_TYPES = new Set([
-  'Gold Buying',
-  'Silver Buying',
+  'Gold Selling',
+  'Silver Selling',
   'Doorstep Enquiry',
   'General Enquiry',
 ]);

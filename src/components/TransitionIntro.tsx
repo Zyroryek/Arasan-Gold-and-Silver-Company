@@ -68,7 +68,7 @@ export function TransitionIntro({
           </h1>
 
           <p className="intro-reveal mt-7 max-w-[660px] text-[18px] sm:text-[21px] font-normal leading-[1.55] text-[#6E6E73]">
-            Professional gold and silver buying with transparent evaluation, precision and genuine
+            Professional gold and silver selling with transparent evaluation, precision and genuine
             value.
           </p>
 

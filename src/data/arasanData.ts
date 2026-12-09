@@ -1,6 +1,6 @@
 export type ServiceType =
-  | 'Gold Buying'
-  | 'Silver Buying'
+  | 'Gold Selling'
+  | 'Silver Selling'
   | 'Doorstep Enquiry'
   | 'General Enquiry';
 
@@ -35,7 +35,7 @@ export const BRAND = {
     display: '+91 99448 89242',
     number: '919944889242',
     directUrl:
-      'https://wa.me/919944889242?text=Hello%20ARASAN%20Gold%20and%20Silver%20Buying%20Company%2C%20I%20would%20like%20to%20enquire%20about%20gold%20or%20silver%20buying.',
+      'https://wa.me/919944889242?text=Hello%20ARASAN%20Gold%20and%20Silver%20Buying%20Company%2C%20I%20would%20like%20to%20enquire%20about%20selling%20gold%20or%20silver.',
   },
   emblemSrc: '/images/arasan-emblem.png',
 } as const;
@@ -43,8 +43,8 @@ export const BRAND = {
 export const NAV_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
-  { label: 'Gold Buying', href: '#gold-buying' },
-  { label: 'Silver Buying', href: '#silver-buying' },
+  { label: 'Gold Selling', href: '#gold-selling' },
+  { label: 'Silver Selling', href: '#silver-selling' },
   { label: 'Our Process', href: '#our-process' },
   { label: 'Contact', href: '#contact' },
 ] as const;
@@ -59,9 +59,9 @@ export interface HeroStoryCue {
 }
 
 /**
- * Timed strictly to the uploaded 28.92s ARASAN brand film (1920x1080, 24 FPS).
- * All website overlays clear cleanly at 25.0s, before the original ARASAN GOLD AND SILVER
- * crown emblem and "THE ART OF TIMELESS GOLD" final frame reveal (~25.5s–28.92s).
+ * Timed strictly to the uploaded 26.70s ARASAN brand film.
+ * All website overlays clear cleanly at 24.1s, before the original ARASAN GOLD
+ * crown emblem and "THE ART OF TIMELESS GOLD" final frame reveal (~24.5s–26.70s).
  */
 export const HERO_STORY_CUES: HeroStoryCue[] = [
   {
@@ -90,16 +90,16 @@ export const HERO_STORY_CUES: HeroStoryCue[] = [
   },
   {
     id: 'precision-weighing',
-    start: 17.2,
-    end: 19.7,
+    start: 18.4,
+    end: 20.6,
     headline: 'Precision in every gram.',
     accentWord: 'every gram.',
     position: 'upper-left',
   },
   {
     id: 'trusted-completion',
-    start: 20.2,
-    end: 24.4,
+    start: 21.0,
+    end: 23.6,
     headline: 'Transparent. Seamless. Genuine.',
     accentWord: 'Genuine.',
     position: 'upper-left',
@@ -107,7 +107,7 @@ export const HERO_STORY_CUES: HeroStoryCue[] = [
 ];
 
 // Timestamp (seconds) where ALL website chrome clears so the final ARASAN reveal is 100% unobstructed
-export const FINAL_REVEAL_CLEAR_TIME = 25.0;
+export const FINAL_REVEAL_CLEAR_TIME = 24.1;
 
 export interface BuyingCategory {
   id: string;
@@ -126,8 +126,8 @@ export const GOLD_CATEGORIES: BuyingCategory[] = [
     subtitle: 'Traditional & everyday bangles evaluated with precision weighing',
     image: '/src/assets/images/gold_bangles_editorial_1796752006772.jpg',
     alt: 'Traditional gold bangles resting on a smooth neutral stone plinth',
-    serviceType: 'Gold Buying',
-    enquiryPrompt: 'I would like to enquire about gold bangles buying.',
+    serviceType: 'Gold Selling',
+    enquiryPrompt: 'I would like to enquire about selling gold bangles.',
   },
   {
     id: 'gold-necklaces',
@@ -135,8 +135,8 @@ export const GOLD_CATEGORIES: BuyingCategory[] = [
     subtitle: 'Heritage and contemporary necklaces assessed transparently',
     image: '/src/assets/images/gold_necklaces_editorial_1796752007500.jpg',
     alt: 'Ornate traditional gold necklace on pale travertine stone',
-    serviceType: 'Gold Buying',
-    enquiryPrompt: 'I would like to enquire about gold necklace buying.',
+    serviceType: 'Gold Selling',
+    enquiryPrompt: 'I would like to enquire about selling a gold necklace.',
   },
   {
     id: 'gold-rings',
@@ -144,8 +144,8 @@ export const GOLD_CATEGORIES: BuyingCategory[] = [
     subtitle: 'Solid gold rings and bands inspected by experienced professionals',
     image: '/src/assets/images/gold_rings_editorial_1796752032250.jpg',
     alt: 'Classic solid gold rings arranged on a warm grey stone slab',
-    serviceType: 'Gold Buying',
-    enquiryPrompt: 'I would like to enquire about gold rings buying.',
+    serviceType: 'Gold Selling',
+    enquiryPrompt: 'I would like to enquire about selling gold rings.',
   },
   {
     id: 'gold-coins',
@@ -153,8 +153,8 @@ export const GOLD_CATEGORIES: BuyingCategory[] = [
     subtitle: 'Minted gold coins and other gold ornaments evaluated with care',
     image: '/src/assets/images/gold_coins_editorial_1796752008610.jpg',
     alt: 'Pure minted gold coins stacked cleanly on a pale grey stone pedestal',
-    serviceType: 'Gold Buying',
-    enquiryPrompt: 'I would like to enquire about gold coins or other gold ornaments buying.',
+    serviceType: 'Gold Selling',
+    enquiryPrompt: 'I would like to enquire about selling gold coins or other gold ornaments.',
   },
 ];
 
@@ -165,8 +165,8 @@ export const SILVER_CATEGORIES: BuyingCategory[] = [
     subtitle: 'Anklets, chains, and silver jewellery evaluated with clarity and care',
     image: '/src/assets/images/silver_ornaments_editorial_1796752035265.jpg',
     alt: 'Traditional sterling silver anklets and silver ornaments on a white ceramic surface',
-    serviceType: 'Silver Buying',
-    enquiryPrompt: 'I would like to enquire about silver ornaments buying.',
+    serviceType: 'Silver Selling',
+    enquiryPrompt: 'I would like to enquire about selling silver ornaments.',
   },
   {
     id: 'silver-utensils',
@@ -174,8 +174,8 @@ export const SILVER_CATEGORIES: BuyingCategory[] = [
     subtitle: 'Silver tumblers, bowls, plates, and household utensils weighed with precision',
     image: '/src/assets/images/silver_utensils_editorial_1796800469059.jpg',
     alt: 'Polished traditional pure silver tumbler, bowl, and serving spoon on a matte white porcelain plinth',
-    serviceType: 'Silver Buying',
-    enquiryPrompt: 'I would like to enquire about silver utensils buying.',
+    serviceType: 'Silver Selling',
+    enquiryPrompt: 'I would like to enquire about selling silver utensils.',
   },
   {
     id: 'silver-coins',
@@ -183,8 +183,8 @@ export const SILVER_CATEGORIES: BuyingCategory[] = [
     subtitle: 'Pure silver coins weighed precisely with transparent valuation',
     image: '/src/assets/images/silver_coins_editorial_1796752029915.jpg',
     alt: 'Pure minted silver coins arranged on a matte white porcelain plinth',
-    serviceType: 'Silver Buying',
-    enquiryPrompt: 'I would like to enquire about silver coins buying.',
+    serviceType: 'Silver Selling',
+    enquiryPrompt: 'I would like to enquire about selling silver coins.',
   },
 ];
 
@@ -229,7 +229,7 @@ export const TRUST_QUALITIES: TrustQuality[] = [
   {
     id: 'rates',
     title: 'Genuine Rates',
-    detail: 'Fair, honest buying value rooted in integrity rather than vague promises.',
+    detail: 'Fair, honest selling value rooted in integrity rather than vague promises.',
     icon: 'coins',
   },
   {
@@ -263,7 +263,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
   {
     number: '01',
     title: 'Connect',
-    description: 'Contact Arasan with your gold or silver buying enquiry.',
+    description: 'Contact Arasan with your gold or silver selling enquiry.',
   },
   {
     number: '02',
@@ -278,13 +278,13 @@ export const PROCESS_STEPS: ProcessStep[] = [
   {
     number: '04',
     title: 'Complete',
-    description: 'Proceed seamlessly with the buying process at your pace.',
+    description: 'Proceed seamlessly with the selling process at your pace.',
   },
 ];
 
 export const SERVICE_TYPE_OPTIONS: ServiceType[] = [
-  'Gold Buying',
-  'Silver Buying',
+  'Gold Selling',
+  'Silver Selling',
   'Doorstep Enquiry',
   'General Enquiry',
 ];
