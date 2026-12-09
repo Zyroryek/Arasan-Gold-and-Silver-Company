@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, Phone, X } from 'lucide-react';
 import { BRAND, NAV_LINKS } from '../data/arasanData';
@@ -14,21 +14,36 @@ const CONTACT_NAV_LINK =
     href: '#contact',
   };
 
-export function Navbar({ isFinalRevealActive }: NavbarProps) {
-  const [scrollY, setScrollY] = useState(0);
-  const [scrollProgress, setScrollProgress] = useState(0);
+export const Navbar = memo(function Navbar({ isFinalRevealActive }: NavbarProps) {
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const [isAtTopHero, setIsAtTopHero] = useState(true);
+  const [isNearTop, setIsNearTop] = useState(true);
+  const [showProgressBar, setShowProgressBar] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('#home');
   const [surfaceTone, setSurfaceTone] = useState<'dark' | 'light'>('dark');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setScrollY(y);
+    let rafId: number | null = null;
 
-      const docHeight =
-        document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
+    const updateScrollState = () => {
+      rafId = null;
+      const y = window.scrollY;
+
+      const nextAtTopHero = y < 48;
+      const nextNearTop = y < 120;
+      const nextShowProgress = y > 140;
+
+      setIsAtTopHero((prev) => (prev === nextAtTopHero ? prev : nextAtTopHero));
+      setIsNearTop((prev) => (prev === nextNearTop ? prev : nextNearTop));
+      setShowProgressBar((prev) => (prev === nextShowProgress ? prev : nextShowProgress));
+
+      if (progressBarRef.current) {
+        const docHeight =
+          document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
 
       const probeY = 96;
       const themedSections = document.querySelectorAll<HTMLElement>('[data-nav-theme]');
@@ -42,7 +57,7 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
           }
         }
       });
-      setSurfaceTone(detectedTone);
+      setSurfaceTone((prev) => (prev === detectedTone ? prev : detectedTone));
 
       const sectionIds = NAV_LINKS.map((l) => l.href.slice(1));
       let current = '#home';
@@ -55,15 +70,23 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
           }
         }
       }
-      setActiveSection(current);
+      setActiveSection((prev) => (prev === current ? prev : current));
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateScrollState);
+    };
+
+    updateScrollState();
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
     };
   }, []);
 
@@ -76,12 +99,12 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
 
-  const isAtTopHero = scrollY < 48;
   const isDarkSurface = isAtTopHero || surfaceTone === 'dark';
-  const hideForFinalReveal = isFinalRevealActive && scrollY < 120 && !mobileMenuOpen;
+  const hideForFinalReveal = isFinalRevealActive && isNearTop && !mobileMenuOpen;
 
+  // Desktop avoids GPU backdrop-blur readback over the playing top hero video; mobile (< 768px) stays unchanged
   const glassClass = isAtTopHero
-    ? 'liquid-glass-hero-idle text-white'
+    ? 'liquid-glass-hero-idle md:backdrop-blur-none md:bg-[#0B0B0D]/78 text-white'
     : surfaceTone === 'light'
       ? 'liquid-glass-light-pill text-[#1D1D1F]'
       : 'liquid-glass-dark text-white';
@@ -103,12 +126,13 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
       <div
         aria-hidden="true"
         className={`fixed top-0 left-0 right-0 z-50 h-[2px] pointer-events-none transition-opacity duration-500 ${
-          scrollY > 140 ? 'opacity-100' : 'opacity-0'
+          showProgressBar ? 'opacity-100' : 'opacity-0'
         }`}
       >
         <div
-          className="h-full bg-[#C6A66B] origin-left transition-transform duration-100 ease-out"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          ref={progressBarRef}
+          className="h-full bg-[#C6A66B] origin-left"
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 
@@ -334,4 +358,5 @@ export function Navbar({ isFinalRevealActive }: NavbarProps) {
       </AnimatePresence>
     </>
   );
-}
+});
+

@@ -429,17 +429,6 @@ async function startServer(): Promise<void> {
 
   // Serve desktop video & poster assets with efficient byte-range streaming and browser caching
   const videosDir = path.resolve(__dirname, IS_PROD ? 'dist/videos' : 'public/videos');
-  const desktopVideoPath = path.resolve(
-    __dirname,
-    IS_PROD
-      ? 'dist/assets/aistudio/VN20261209_201040_cbe74b6f.mp4'
-      : 'public/assets/aistudio/VN20261209_201040_cbe74b6f.mp4'
-  );
-  app.get('/assets/aistudio/VN20261209_201040_cbe74b6f.mp4', (_req: Request, res: Response) => {
-    res.setHeader('Cache-Control', 'public, max-age=86400');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.sendFile(desktopVideoPath, { acceptRanges: true, maxAge: '1d' });
-  });
   app.use(
     '/videos',
     express.static(videosDir, {

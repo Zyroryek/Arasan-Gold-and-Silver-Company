@@ -16,10 +16,10 @@ interface HeroVideoProps {
 
 /**
  * Verified responsive video assets:
- * - Desktop (>= 768px, 16:9, 1920x1080, High@L4.1, faststart, 30.71s): /assets/aistudio/VN20261209_201040_cbe74b6f.mp4
+ * - Desktop (>= 768px, 16:9, 1920x1080, High@L4.1, VBV 3.5Mbps, faststart, 30.71s): /videos/arasan-desktop-1080p.mp4
  * - Mobile (< 768px, 9:16, 1512x2688, 26.03s): /assets/aistudio/VN20261209_184721_808f09cb.mp4
  */
-const DESKTOP_VIDEO_SRC = '/assets/aistudio/VN20261209_201040_cbe74b6f.mp4';
+const DESKTOP_VIDEO_SRC = '/videos/arasan-desktop-1080p.mp4';
 const MOBILE_VIDEO_SRC = '/assets/aistudio/VN20261209_184721_808f09cb.mp4';
 const DESKTOP_POSTER_SRC = '/videos/arasan-poster.jpg';
 const MOBILE_POSTER_SRC = '/videos/arasan-poster-mobile.jpg';
@@ -208,11 +208,26 @@ export const HeroVideo = memo(function HeroVideo({ onFinalRevealChange }: HeroVi
         video.currentTime = resumeTimeRef.current;
         resumeTimeRef.current = 0;
       }
-      startPlayback();
+      if (usingDedicatedMobileVideo) {
+        startPlayback();
+      }
+    };
+
+    const handleCanPlay = () => {
+      if (!usingDedicatedMobileVideo && video.paused && isDesktopHeroInViewRef.current) {
+        startPlayback();
+      }
     };
 
     video.addEventListener('loadedmetadata', handleLoadedMetadata);
-    startPlayback();
+    if (!usingDedicatedMobileVideo) {
+      video.addEventListener('canplay', handleCanPlay);
+      if (video.readyState >= 2) {
+        startPlayback();
+      }
+    } else {
+      startPlayback();
+    }
 
     const handleVisibilityKeepAlive = () => {
       const canPlayNow = usingDedicatedMobileVideo || isDesktopHeroInViewRef.current;
@@ -241,6 +256,9 @@ export const HeroVideo = memo(function HeroVideo({ onFinalRevealChange }: HeroVi
     return () => {
       cancelled = true;
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      if (!usingDedicatedMobileVideo) {
+        video.removeEventListener('canplay', handleCanPlay);
+      }
       document.removeEventListener('visibilitychange', handleVisibilityKeepAlive);
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
@@ -347,21 +365,23 @@ export const HeroVideo = memo(function HeroVideo({ onFinalRevealChange }: HeroVi
         className={`relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#050505] ${
           usingDedicatedMobileVideo
             ? 'h-[100svh] min-h-[580px] pt-[74px] pb-[64px]'
-            : 'min-h-[62svh] md:h-[100svh] md:min-h-[560px] pt-[78px] pb-[68px] md:pt-[84px] md:pb-[74px]'
+            : 'h-screen min-h-[560px] p-0'
         }`}
       >
-        {/* Uncropped, full-frame responsive video container using strict object-fit: contain */}
+        {/* Desktop (>=768px): full-bleed edge-to-edge 100vh cinematic hero | Mobile (<768px): unchanged uncropped 9:16 contain layout */}
         <div
-          className={`relative flex w-full flex-1 min-h-0 items-center justify-center px-2 sm:px-4 md:px-6 ${
-            usingDedicatedMobileVideo ? 'max-h-full' : 'max-w-[1600px] max-h-full'
-          }`}
+          className={
+            usingDedicatedMobileVideo
+              ? 'relative flex w-full flex-1 min-h-0 items-center justify-center px-2 sm:px-4 md:px-6 max-h-full'
+              : 'relative h-full w-full'
+          }
         >
           <div
-            className={`relative flex items-center justify-center overflow-hidden rounded-xl sm:rounded-2xl bg-[#050505] ${
+            className={
               usingDedicatedMobileVideo
-                ? 'h-full w-full max-w-[min(100%,calc((100svh-146px)*9/16))] max-h-[calc(100svh-146px)]'
-                : 'w-full max-h-[calc(100svh-158px)] aspect-video [contain:layout_paint]'
-            }`}
+                ? 'relative flex items-center justify-center overflow-hidden rounded-xl sm:rounded-2xl bg-[#050505] h-full w-full max-w-[min(100%,calc((100svh-146px)*9/16))] max-h-[calc(100svh-146px)]'
+                : 'relative h-full w-full overflow-hidden bg-[#050505] [contain:layout_paint]'
+            }
           >
             <video
               ref={heroVideoRef}
@@ -394,7 +414,7 @@ export const HeroVideo = memo(function HeroVideo({ onFinalRevealChange }: HeroVi
                   ? `h-full w-full object-contain object-center transition-opacity duration-500 ${
                       videoReady ? 'opacity-100' : 'opacity-90'
                     }`
-                  : 'h-full w-full object-contain object-center transform-gpu will-change-transform'
+                  : 'block h-full w-full object-cover object-center transform-gpu [backface-visibility:hidden]'
               }
             />
 
