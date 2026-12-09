@@ -59,9 +59,9 @@ export interface HeroStoryCue {
 }
 
 /**
- * Timed strictly to the uploaded 26.70s ARASAN brand film.
- * All website overlays clear cleanly at 24.1s, before the original ARASAN GOLD
- * crown emblem and "THE ART OF TIMELESS GOLD" final frame reveal (~24.5s–26.70s).
+ * Timed strictly to the uploaded 24.57s ARASAN brand film (remastered in 4K UHD, 3840x2160).
+ * All website overlays clear cleanly at 22.1s, before the original ARASAN GOLD
+ * crown emblem and "THE ART OF TIMELESS GOLD" final frame reveal (~22.6s–24.57s).
  */
 export const HERO_STORY_CUES: HeroStoryCue[] = [
   {
@@ -90,16 +90,16 @@ export const HERO_STORY_CUES: HeroStoryCue[] = [
   },
   {
     id: 'precision-weighing',
-    start: 18.4,
-    end: 20.6,
+    start: 17.5,
+    end: 19.8,
     headline: 'Precision in every gram.',
     accentWord: 'every gram.',
     position: 'upper-left',
   },
   {
     id: 'trusted-completion',
-    start: 21.0,
-    end: 23.6,
+    start: 20.1,
+    end: 21.8,
     headline: 'Transparent. Seamless. Genuine.',
     accentWord: 'Genuine.',
     position: 'upper-left',
@@ -107,7 +107,7 @@ export const HERO_STORY_CUES: HeroStoryCue[] = [
 ];
 
 // Timestamp (seconds) where ALL website chrome clears so the final ARASAN reveal is 100% unobstructed
-export const FINAL_REVEAL_CLEAR_TIME = 24.1;
+export const FINAL_REVEAL_CLEAR_TIME = 22.1;
 
 export interface BuyingCategory {
   id: string;
