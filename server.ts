@@ -427,6 +427,22 @@ async function startServer(): Promise<void> {
     }
   });
 
+  // Serve desktop video & poster assets with efficient byte-range streaming and browser caching
+  const videosDir = path.resolve(__dirname, IS_PROD ? 'dist/videos' : 'public/videos');
+  app.use(
+    '/videos',
+    express.static(videosDir, {
+      maxAge: '1d',
+      acceptRanges: true,
+      etag: true,
+      lastModified: true,
+      setHeaders: (res: Response) => {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+      },
+    })
+  );
+
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
