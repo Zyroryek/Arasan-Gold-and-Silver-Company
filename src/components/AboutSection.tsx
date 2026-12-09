@@ -84,24 +84,29 @@ export function AboutSection() {
           {/* Supporting narrative column */}
           <div className="lg:col-span-6 lg:pt-8">
             <p className="about-reveal text-[17px] sm:text-[19px] leading-[1.68] text-[#1D1D1F]/88">
-              ARASAN GOLD &amp; SILVER BUYING COMPANY is committed to professional gold and silver
-              buying services, transparent evaluation and genuine value.
+              {BRAND.tradeName} is committed to professional gold and silver buying services,
+              transparent evaluation and genuine value.
             </p>
             <p className="about-reveal mt-6 text-[16px] sm:text-[18px] leading-[1.7] text-[#6E6E73]">
               With 15 years of experience and a strong focus on customer satisfaction, Arasan aims
               to make every interaction reliable, clear and straightforward.
             </p>
 
-            <div className="about-reveal mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[#6E6E73] tabular-nums">
-              <span>State-Registered Company</span>
-              <span aria-hidden="true" className="text-[#C6A66B]">
-                ·
-              </span>
-              <span>GSTIN {BRAND.gstin}</span>
-              <span aria-hidden="true" className="text-[#C6A66B]">
-                ·
-              </span>
-              <span>Coimbatore</span>
+            <div className="about-reveal mt-8 space-y-2 text-[13px] text-[#6E6E73] tabular-nums">
+              <p className="text-[#1D1D1F]/80">
+                Legal Name: <span className="font-medium text-[#1D1D1F]">{BRAND.legalName}</span>
+              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span>State-Registered Company</span>
+                <span aria-hidden="true" className="text-[#C6A66B]">
+                  ·
+                </span>
+                <span>GSTIN {BRAND.gstin}</span>
+                <span aria-hidden="true" className="text-[#C6A66B]">
+                  ·
+                </span>
+                <span>Coimbatore</span>
+              </div>
             </div>
           </div>
         </div>

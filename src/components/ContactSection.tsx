@@ -182,15 +182,25 @@ export function ContactSection({ onEnquireClick }: ContactSectionProps) {
               Registration
             </div>
 
-            <div className="mt-6">
-              <p className="text-[13px] text-[#6E6E73]">GSTIN</p>
-              <p className="mt-1.5 font-mono text-[16px] font-semibold tracking-wide text-[#1D1D1F] tabular-nums">
-                {BRAND.gstin}
-              </p>
-              <p className="mt-4 text-[14px] leading-[1.6] text-[#6E6E73]">
-                State-registered gold and silver buying company serving Coimbatore with 15 years
-                of experience.
-              </p>
+            <div className="mt-6 space-y-4">
+              <div>
+                <p className="text-[12px] text-[#6E6E73]">Legal Name</p>
+                <p className="mt-1 text-[13.5px] font-semibold leading-[1.45] text-[#1D1D1F]">
+                  {BRAND.legalName}
+                </p>
+              </div>
+              <div>
+                <p className="text-[12px] text-[#6E6E73]">Trade Name</p>
+                <p className="mt-1 text-[13.5px] font-semibold leading-[1.45] text-[#1D1D1F]">
+                  {BRAND.tradeName}
+                </p>
+              </div>
+              <div>
+                <p className="text-[12px] text-[#6E6E73]">GSTIN</p>
+                <p className="mt-1 font-mono text-[15.5px] font-semibold tracking-wide text-[#1D1D1F] tabular-nums">
+                  {BRAND.gstin}
+                </p>
+              </div>
             </div>
           </div>
         </div>

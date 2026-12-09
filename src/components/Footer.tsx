@@ -25,14 +25,17 @@ export function Footer() {
                 className="h-11 w-11 rounded-xl border border-[#C6A66B]/30 object-cover shrink-0 shadow-xs"
               />
               <div>
-                <p className="font-serif text-[25px] font-semibold leading-none tracking-[0.2em] text-[#1D1D1F]">
+                <p className="font-logo text-[23px] font-bold leading-none tracking-[0.18em] text-[#1D1D1F]">
                   {BRAND.shortName}
                 </p>
-                <p className="mt-1.5 text-[11.5px] font-semibold tracking-[0.13em] text-[#1D1D1F]/80">
-                  {BRAND.name}
+                <p className="mt-1.5 text-[11.5px] font-semibold tracking-[0.11em] text-[#1D1D1F]/85">
+                  {BRAND.tradeName}
                 </p>
               </div>
             </div>
+            <p className="mt-2.5 text-[12px] leading-[1.5] text-[#6E6E73]">
+              Legal Name: <span className="font-medium text-[#1D1D1F]/85">{BRAND.legalName}</span>
+            </p>
             <p
               lang="ta"
               className="mt-1 text-[13.5px] text-[#6E6E73]"
@@ -110,7 +113,8 @@ export function Footer() {
 
         <div className="mt-14 pt-7 border-t border-black/[0.07] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[12.5px] text-[#6E6E73]">
           <p>
-            &copy; {new Date().getFullYear()} {BRAND.name}. All rights reserved.
+            &copy; {new Date().getFullYear()} {BRAND.legalName} (Trade Name: {BRAND.tradeName}). All
+            rights reserved.
           </p>
           <p>Peelamedu, Coimbatore, Tamil Nadu, India.</p>
         </div>

@@ -117,7 +117,8 @@ function generateReferenceId(): string {
 function buildPlainEnquirySummary(record: StoredEnquiry): string {
   const istTime = formatIstTimestamp(record.submittedAt);
   return [
-    'New Customer Enquiry — ARASAN Gold & Silver Buying Company',
+    'New Customer Enquiry — ARASAN GOLD AND SILVER BUYING COMPANY',
+    'Legal Name: ARASAN PRECIOUS METAL AND GEMS BUYING COMPANY',
     `Reference ID: ${record.id}`,
     `Service Type: ${record.serviceType}`,
     `Customer Name: ${record.fullName}`,
@@ -166,8 +167,9 @@ async function sendOwnerGmailNotification(record: StoredEnquiry): Promise<boolea
     const text = buildPlainEnquirySummary(record);
     const html = `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1D1D1F; max-width: 580px; margin: 0 auto; padding: 24px; background: #FFFFFF; border: 1px solid #EDEDEF; border-radius: 16px;">
-        <p style="margin: 0; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #A9874F; font-weight: 600;">ARASAN Gold &amp; Silver Buying Company</p>
-        <h2 style="margin: 8px 0 4px; font-size: 22px; color: #1D1D1F;">New Customer Enquiry</h2>
+        <p style="margin: 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #A9874F; font-weight: 600;">ARASAN GOLD AND SILVER BUYING COMPANY</p>
+        <p style="margin: 4px 0 0; font-size: 11px; color: #6E6E73;">Legal Name: ARASAN PRECIOUS METAL AND GEMS BUYING COMPANY</p>
+        <h2 style="margin: 10px 0 4px; font-size: 22px; color: #1D1D1F;">New Customer Enquiry</h2>
         <p style="margin: 0 0 20px; font-size: 13px; color: #6E6E73;">Reference ID: <strong>${escapeHtml(record.id)}</strong> &bull; ${escapeHtml(istTime)} IST</p>
         <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
           <tr>

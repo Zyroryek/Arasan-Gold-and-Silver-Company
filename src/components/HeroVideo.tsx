@@ -18,8 +18,8 @@ interface HeroVideoProps {
   onFinalRevealChange: (isFinalReveal: boolean) => void;
 }
 
-const VIDEO_SRC_4K = '/videos/arasan-brand-film-4k.mp4';
-const POSTER_SRC_4K = '/videos/arasan-poster-4k.jpg';
+const VIDEO_SRC = '/assets/aistudio/VN20261209_123749_f74abc9e.mp4';
+const POSTER_SRC = '/videos/arasan-poster.jpg';
 
 export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -221,13 +221,13 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
       <section
         id="home"
         data-nav-theme="dark"
-        aria-label="ARASAN Gold & Silver Buying Company Brand Film"
+        aria-label="ARASAN Gold and Silver Buying Company Brand Film"
         className="relative h-[100svh] min-h-[580px] w-full overflow-hidden bg-[#050505]"
       >
-        {/* 4K UHD (3840x2160, 24 FPS, continuous loop) mastered from the original uploaded ARASAN brand film */}
+        {/* Uploaded ARASAN brand film playing continuously */}
         <video
           ref={heroVideoRef}
-          poster={POSTER_SRC_4K}
+          poster={POSTER_SRC}
           autoPlay
           loop
           muted={showFloatingPlayer ? true : isMuted}
@@ -245,7 +245,7 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
             videoReady ? 'opacity-100' : 'opacity-95'
           }`}
         >
-          <source src={VIDEO_SRC_4K} type="video/mp4" />
+          <source src={VIDEO_SRC} type="video/mp4" />
         </video>
 
         {/* Restrained left-side scrim ONLY when a left-aligned story cue is active.
@@ -355,7 +355,7 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
             <div className="relative aspect-video w-full bg-[#050505]">
               <video
                 ref={miniVideoRef}
-                poster={POSTER_SRC_4K}
+                poster={POSTER_SRC}
                 autoPlay
                 loop
                 muted={isMuted}
@@ -363,7 +363,7 @@ export function HeroVideo({ onFinalRevealChange }: HeroVideoProps) {
                 preload="auto"
                 className="h-full w-full object-cover"
               >
-                <source src={VIDEO_SRC_4K} type="video/mp4" />
+                <source src={VIDEO_SRC} type="video/mp4" />
               </video>
 
               {/* Subtle top vignette for clean icon contrast */}

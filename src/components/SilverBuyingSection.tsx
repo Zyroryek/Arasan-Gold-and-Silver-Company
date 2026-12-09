@@ -64,12 +64,13 @@ export function SilverBuyingSection({
             Genuine Value.
           </h2>
           <p className="silver-reveal mt-5 text-[17px] sm:text-[19px] leading-[1.6] text-[#6E6E73]">
-            Professional evaluation and transparent service for your silver ornaments and coins.
+            Professional evaluation and transparent service for your silver ornaments, utensils, and
+            coins.
           </p>
         </div>
 
-        {/* 2-Column Clean White Silver Showcase */}
-        <div className="mt-14 sm:mt-16 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-12">
+        {/* 3-Column Clean White Silver Showcase */}
+        <div className="mt-14 sm:mt-16 grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-12">
           {SILVER_CATEGORIES.map((category, index) => {
             const isSelected = selectedCategoryId === category.id;
             const imageFailed = failedImages[category.id];
@@ -155,7 +156,7 @@ export function SilverBuyingSection({
                 <span className="font-semibold text-[#1D1D1F]">{activeCategory.title}</span>
               </>
             ) : (
-              'Precision weighing and clear, transparent valuation for silver ornaments and coins.'
+              'Precision weighing and clear, transparent valuation for silver ornaments, utensils, and coins.'
             )}
           </p>
 

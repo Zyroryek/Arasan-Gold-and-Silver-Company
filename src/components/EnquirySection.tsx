@@ -226,9 +226,9 @@ export function EnquirySection({
                     </h3>
 
                     <p className="mt-3 max-w-md text-[15.5px] leading-[1.65] text-white/75">
-                      Thank you for contacting ARASAN GOLD &amp; SILVER BUYING COMPANY. Our team
-                      has logged your {successReceipt.serviceType.toLowerCase()} request and will
-                      get in touch promptly.
+                      Thank you for contacting {BRAND.tradeName}. Our team has logged your{' '}
+                      {successReceipt.serviceType.toLowerCase()} request and will get in touch
+                      promptly.
                     </p>
 
                     <div className="mt-7 rounded-2xl border border-white/12 bg-white/[0.04] p-5 space-y-2.5 text-[14px]">

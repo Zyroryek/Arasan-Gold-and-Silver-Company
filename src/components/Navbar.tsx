@@ -130,7 +130,7 @@ export function Navbar({ isFinalRevealActive, onEnquireClick }: NavbarProps) {
               aria-hidden="true"
               className="h-7 w-7 rounded-lg border border-[#C6A66B]/35 object-cover shrink-0"
             />
-            <span className="font-serif text-[19px] sm:text-[21px] font-semibold tracking-[0.24em]">
+            <span className="font-logo text-[18px] sm:text-[20px] font-bold tracking-[0.2em]">
               {BRAND.shortName}
             </span>
           </a>
