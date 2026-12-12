@@ -144,25 +144,25 @@ export const Navbar = memo(function Navbar({ isFinalRevealActive }: NavbarProps)
         }`}
       >
         <div
-          className={`mx-auto flex h-[56px] sm:h-[62px] lg:h-[66px] max-w-[1260px] lg:max-w-[1320px] items-center justify-between gap-4 lg:gap-7 rounded-full px-4 sm:px-7 lg:px-8 transition-all duration-500 ${glassClass}`}
+          className={`mx-auto flex h-[60px] sm:h-[66px] lg:h-[72px] max-w-[1260px] lg:max-w-[1340px] items-center justify-between gap-3 lg:gap-7 rounded-full px-4 sm:px-7 lg:px-8 transition-all duration-500 ${glassClass}`}
         >
-          {/* Zone 1: Official emblem + bold logo-matched ARASAN wordmark */}
+          {/* Zone 1: Official emblem + prominent bold ARASAN wordmark */}
           <a
             href="#home"
             onClick={(e) => {
               e.preventDefault();
               handleNavLinkClick('#home');
             }}
-            className="inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm"
+            className="inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] rounded-sm"
             aria-label={BRAND.name}
           >
             <img
               src={BRAND.emblemSrc}
               alt=""
               aria-hidden="true"
-              className="h-7 w-7 rounded-lg border border-[#C6A66B]/35 object-cover shrink-0"
+              className="h-8 w-8 sm:h-9 sm:w-9 lg:h-10 lg:w-10 rounded-lg border border-[#C6A66B]/35 object-cover shrink-0"
             />
-            <span className="font-logo text-[17px] sm:text-[20px] font-bold tracking-[0.18em] sm:tracking-[0.2em]">
+            <span className="font-logo text-[22px] sm:text-[26px] lg:text-[30px] font-extrabold leading-none tracking-[0.14em] sm:tracking-[0.18em]">
               {BRAND.shortName}
             </span>
           </a>

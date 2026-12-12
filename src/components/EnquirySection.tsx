@@ -218,8 +218,10 @@ export function EnquirySection({
       e.preventDefault();
       return;
     }
-    // Allow native browser anchor navigation synchronously within user gesture
-    finalizeDispatch(channel, payload);
+    // Let the browser follow the genuine prefilled <a> link first, then show receipt & log in background
+    window.setTimeout(() => {
+      finalizeDispatch(channel, payload);
+    }, 120);
   };
 
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {

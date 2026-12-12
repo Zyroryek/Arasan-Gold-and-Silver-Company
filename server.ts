@@ -14,7 +14,6 @@ const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
 
 const DATA_DIR = path.resolve(__dirname, 'data');
-const ENQUIRIES_FILE = path.resolve(DATA_DIR, 'enquiries.json');
 
 const ALLOWED_SERVICE_TYPES = new Set([
   'Gold Selling',
@@ -256,14 +255,15 @@ async function sendOwnerWhatsAppNotification(record: StoredEnquiry): Promise<boo
   }
 }
 
-async function appendEnquirySafely(record: StoredEnquiry): Promise<void> {
-  if (!ENQUIRIES_FILE.startsWith(DATA_DIR + path.sep)) {
+async function writeEnquiryToDir(dir: string, record: StoredEnquiry): Promise<void> {
+  const targetFile = path.resolve(dir, 'enquiries.json');
+  if (!targetFile.startsWith(dir + path.sep)) {
     throw new Error('Invalid storage path configuration.');
   }
-  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.mkdir(dir, { recursive: true });
   let existing: StoredEnquiry[] = [];
   try {
-    const raw = await fs.readFile(ENQUIRIES_FILE, 'utf8');
+    const raw = await fs.readFile(targetFile, 'utf8');
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       existing = parsed;
@@ -275,18 +275,30 @@ async function appendEnquirySafely(record: StoredEnquiry): Promise<void> {
     }
   }
   existing.push(record);
-  const tempPath = path.resolve(
-    DATA_DIR,
-    `enquiries.${crypto.randomBytes(6).toString('hex')}.tmp`
-  );
-  if (!tempPath.startsWith(DATA_DIR + path.sep)) {
+  const tempPath = path.resolve(dir, `enquiries.${crypto.randomBytes(6).toString('hex')}.tmp`);
+  if (!tempPath.startsWith(dir + path.sep)) {
     throw new Error('Invalid temp file path.');
   }
   await fs.writeFile(tempPath, JSON.stringify(existing, null, 2), {
     encoding: 'utf8',
     mode: 0o600,
   });
-  await fs.rename(tempPath, ENQUIRIES_FILE);
+  await fs.rename(tempPath, targetFile);
+}
+
+async function appendEnquirySafely(record: StoredEnquiry): Promise<boolean> {
+  try {
+    await writeEnquiryToDir(DATA_DIR, record);
+    return true;
+  } catch {
+    try {
+      await writeEnquiryToDir('/tmp/arasan-data', record);
+      return true;
+    } catch (err) {
+      console.error('Could not persist enquiry to disk:', err instanceof Error ? err.message : err);
+      return false;
+    }
+  }
 }
 
 async function startServer(): Promise<void> {
@@ -380,13 +392,13 @@ async function startServer(): Promise<void> {
       ]);
 
       record.delivery = { emailSent, whatsappSent };
-      await appendEnquirySafely(record);
+      const saved = await appendEnquirySafely(record);
 
       timestamps.push(now);
       ipRequests.set(clientIp, timestamps);
 
       const delivery: DeliveryStatus = {
-        saved: true,
+        saved,
         emailSent,
         whatsappSent,
         whatsappUrl: buildWhatsAppUrl(record),
