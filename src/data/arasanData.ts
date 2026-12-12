@@ -27,6 +27,7 @@ export const BRAND = {
     'No. 148, 2nd Floor, Salem Complex, Hope College Bus Stop, Peelamedu, Coimbatore – 641004, Tamil Nadu, India.',
   mapsQueryUrl:
     'https://www.google.com/maps/search/?api=1&query=No.+148+2nd+Floor+Salem+Complex+Hope+College+Bus+Stop+Peelamedu+Coimbatore+641004+Tamil+Nadu+India',
+  googleReviewsUrl: 'https://share.google/0LlNfPwDtvPyzk4PX',
   phones: [
     { display: '+91 99448 89242', href: 'tel:+919944889242' },
     { display: '+91 98653 38398', href: 'tel:+919865338398' },

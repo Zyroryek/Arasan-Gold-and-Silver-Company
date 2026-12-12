@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowUpRight,
   ChevronDown,
   Maximize2,
   Play,
@@ -8,7 +9,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { FINAL_REVEAL_CLEAR_TIME } from '../data/arasanData';
+import { BRAND, FINAL_REVEAL_CLEAR_TIME } from '../data/arasanData';
 
 interface HeroVideoProps {
   onFinalRevealChange: (isFinalReveal: boolean) => void;
@@ -464,6 +465,41 @@ export const HeroVideo = memo(function HeroVideo({ onFinalRevealChange }: HeroVi
             Explore Arasan
             <ChevronDown className="h-3.5 w-3.5 text-[#C6A66B]" />
           </button>
+
+          {!usingDedicatedMobileVideo && (
+            <a
+              href={BRAND.googleReviewsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="View Google reviews for ARASAN Gold and Silver Buying Company"
+              className={`hidden md:inline-flex items-center gap-2.5 rounded-full border border-[#E4D0A3]/75 bg-gradient-to-r from-[#C6A66B] via-[#E4D0A3] to-[#C6A66B] px-5 py-2.5 text-[13.5px] font-bold tracking-[0.01em] text-[#050505] shadow-[0_10px_30px_rgba(198,166,107,0.38)] transition-all duration-200 hover:brightness-105 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4D0A3] ${
+                !isFinalReveal && !autoplayBlocked ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
+            >
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white shadow-xs">
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-3.5 w-3.5">
+                  <path
+                    fill="#4285F4"
+                    d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.96-1.07 7.95-2.91l-3.87-3c-1.07.72-2.45 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.25v3.1A12 12 0 0 0 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.25 14.27A7.22 7.22 0 0 1 4.88 12c0-.79.14-1.56.37-2.27v-3.1H1.25A12 12 0 0 0 0 12c0 1.94.46 3.77 1.25 5.37l4-3.1z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.76c1.76 0 3.35.61 4.59 1.8l3.44-3.44C17.95 1.19 15.23 0 12 0A12 12 0 0 0 1.25 6.63l4 3.1C6.2 6.88 8.86 4.76 12 4.76z"
+                  />
+                </svg>
+              </span>
+              <span className="whitespace-nowrap">Highly Google Rated Company</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-[#050505]" />
+            </a>
+          )}
 
           <button
             type="button"
