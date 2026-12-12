@@ -23,11 +23,21 @@ const ALLOWED_SERVICE_TYPES = new Set([
   'General Enquiry',
 ]);
 
+function normalizeWhatsAppNumber(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (/^[6-9]\d{9}$/.test(digits)) {
+    return `91${digits}`;
+  }
+  if (/^0[6-9]\d{9}$/.test(digits)) {
+    return `91${digits.slice(1)}`;
+  }
+  return digits || '919944889242';
+}
+
 // Server-side owner notification targets (configurable via environment secrets)
-const OWNER_EMAIL = (process.env.OWNER_EMAIL || 'bharanimicrosoft@gmail.com').trim();
-const OWNER_WHATSAPP_NUMBER = (process.env.OWNER_WHATSAPP_NUMBER || '919944889242').replace(
-  /\D/g,
-  ''
+const OWNER_EMAIL = (process.env.OWNER_EMAIL || 'arasangoldandsilver@gmail.com').trim();
+const OWNER_WHATSAPP_NUMBER = normalizeWhatsAppNumber(
+  process.env.OWNER_WHATSAPP_NUMBER || '919944889242'
 );
 
 interface DeliveryStatus {
@@ -51,14 +61,10 @@ interface StoredEnquiry {
   };
 }
 
-// Per-IP sliding window rate limiter (max 5 enquiries per 15 minutes)
+// Per-IP sliding window rate limiter (max 20 enquiries per 15 minutes)
 const RATE_WINDOW_MS = 15 * 60 * 1000;
-const RATE_MAX_REQUESTS = 5;
+const RATE_MAX_REQUESTS = 20;
 const ipRequests = new Map<string, number[]>();
-
-// Duplicate guard (same normalized mobile + serviceType + message within 5 minutes)
-const DUPLICATE_WINDOW_MS = 5 * 60 * 1000;
-const recentFingerprints = new Map<string, number>();
 
 function getClientIp(req: Request): string {
   const forwarded = req.headers['x-forwarded-for'];
@@ -292,6 +298,13 @@ async function startServer(): Promise<void> {
     res.json({ status: 'ok', service: 'arasan-enquiry-api' });
   });
 
+  app.get('/api/contact-config', (_req: Request, res: Response) => {
+    res.json({
+      email: OWNER_EMAIL,
+      whatsappNumber: OWNER_WHATSAPP_NUMBER,
+    });
+  });
+
   app.post('/api/enquiries', async (req: Request, res: Response) => {
     try {
       const now = Date.now();
@@ -319,17 +332,7 @@ async function startServer(): Promise<void> {
         return;
       }
 
-      // 3. Minimum dwell-time bot guard
-      const elapsedMs = typeof body.elapsedMs === 'number' ? body.elapsedMs : 0;
-      if (elapsedMs > 0 && elapsedMs < 1200) {
-        res.status(400).json({
-          ok: false,
-          error: 'Please take a moment to review your details before submitting.',
-        });
-        return;
-      }
-
-      // 4. Strict field validation
+      // 3. Strict field validation
       const fullName = sanitizeText(body.fullName);
       const mobileRaw = sanitizeText(body.mobileNumber);
       const mobileNormalized = normalizeMobile(mobileRaw);
@@ -360,26 +363,6 @@ async function startServer(): Promise<void> {
         return;
       }
 
-      // 5. Duplicate submission prevention
-      const fingerprint = crypto
-        .createHash('sha256')
-        .update(`${mobileNormalized}|${serviceType}|${message.toLowerCase()}`)
-        .digest('hex');
-
-      for (const [key, ts] of recentFingerprints.entries()) {
-        if (now - ts > DUPLICATE_WINDOW_MS) {
-          recentFingerprints.delete(key);
-        }
-      }
-
-      if (recentFingerprints.has(fingerprint)) {
-        res.status(409).json({
-          ok: false,
-          error: 'This enquiry has already been received. Our team will respond shortly.',
-        });
-        return;
-      }
-
       const referenceId = generateReferenceId();
       const record: StoredEnquiry = {
         id: referenceId,
@@ -401,7 +384,6 @@ async function startServer(): Promise<void> {
 
       timestamps.push(now);
       ipRequests.set(clientIp, timestamps);
-      recentFingerprints.set(fingerprint, now);
 
       const delivery: DeliveryStatus = {
         saved: true,

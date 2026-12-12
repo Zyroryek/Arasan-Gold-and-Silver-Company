@@ -1,4 +1,4 @@
-import type { ServiceType } from '../data/arasanData';
+import { BRAND, type ServiceType } from '../data/arasanData';
 
 export interface EnquiryPayload {
   fullName: string;
@@ -78,9 +78,94 @@ export function validateEnquiryForm(payload: EnquiryPayload): EnquiryValidationE
   return errors;
 }
 
+export function buildEnquiryPlainText(payload: {
+  fullName: string;
+  mobileNumber: string;
+  serviceType: ServiceType;
+  message: string;
+  referenceId?: string;
+}): string {
+  const lines = [
+    `Hello ${BRAND.tradeName},`,
+    '',
+    'I would like to submit a customer enquiry:',
+    ...(payload.referenceId ? [`Reference ID: ${payload.referenceId}`] : []),
+    `Service Type: ${payload.serviceType}`,
+    `Customer Name: ${payload.fullName.trim()}`,
+    `Mobile Number: ${payload.mobileNumber.trim()}`,
+    `Message: ${payload.message.trim()}`,
+  ];
+  return lines.join('\n');
+}
+
+export function normalizeWhatsAppDigits(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (/^[6-9]\d{9}$/.test(digits)) {
+    return `91${digits}`;
+  }
+  if (/^0[6-9]\d{9}$/.test(digits)) {
+    return `91${digits.slice(1)}`;
+  }
+  return digits || BRAND.whatsapp.number;
+}
+
+export function buildWhatsAppEnquiryUrl(
+  payload: {
+    fullName: string;
+    mobileNumber: string;
+    serviceType: ServiceType;
+    message: string;
+    referenceId?: string;
+  },
+  targetWhatsAppNumber: string = BRAND.whatsapp.number
+): string {
+  const text = buildEnquiryPlainText(payload);
+  const normalized = normalizeWhatsAppDigits(targetWhatsAppNumber);
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildEmailSubject(payload: {
+  fullName: string;
+  serviceType: ServiceType;
+  referenceId?: string;
+}): string {
+  const refSuffix = payload.referenceId ? ` (${payload.referenceId})` : '';
+  return `[ARASAN Enquiry] ${payload.serviceType} — ${payload.fullName.trim()}${refSuffix}`;
+}
+
+export function buildMailtoEnquiryUrl(
+  payload: {
+    fullName: string;
+    mobileNumber: string;
+    serviceType: ServiceType;
+    message: string;
+    referenceId?: string;
+  },
+  targetEmail: string = BRAND.email
+): string {
+  const subject = buildEmailSubject(payload);
+  const body = buildEnquiryPlainText(payload);
+  return `mailto:${encodeURIComponent(targetEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export function buildGmailEnquiryUrl(
+  payload: {
+    fullName: string;
+    mobileNumber: string;
+    serviceType: ServiceType;
+    message: string;
+    referenceId?: string;
+  },
+  targetEmail: string = BRAND.email
+): string {
+  const subject = buildEmailSubject(payload);
+  const body = buildEnquiryPlainText(payload);
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(targetEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
 /**
- * Submits customer enquiry to the configured ARASAN server endpoint (/api/enquiries).
- * Never fakes success: resolves with ok: true ONLY when the server confirms HTTP 201 storage.
+ * Logs customer enquiry to the configured ARASAN server endpoint (/api/enquiries)
+ * in the background so owner records are stored alongside direct WhatsApp/Email delivery.
  */
 export async function submitEnquiry(payload: EnquiryPayload): Promise<EnquirySubmissionResult> {
   try {
@@ -100,7 +185,7 @@ export async function submitEnquiry(payload: EnquiryPayload): Promise<EnquirySub
         ok: false,
         error:
           data?.error ||
-          'Unable to submit your enquiry right now. Please call +91 99448 89242 or +91 98653 38398 directly.',
+          'Unable to log your enquiry on the server right now. Your WhatsApp or Email message can still be sent directly.',
         fieldErrors: data?.fieldErrors,
       };
     }
@@ -115,7 +200,7 @@ export async function submitEnquiry(payload: EnquiryPayload): Promise<EnquirySub
     return {
       ok: false,
       error:
-        'Network error while sending your enquiry. Please check your connection or call +91 99448 89242 directly.',
+        'Network error while logging your enquiry. You can still send your enquiry directly via WhatsApp or Email.',
     };
   }
 }

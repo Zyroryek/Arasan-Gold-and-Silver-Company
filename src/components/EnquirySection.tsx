@@ -1,21 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
   Check,
   CheckCircle2,
   ChevronDown,
-  Loader2,
+  Copy,
   Mail,
   MessageCircle,
   Phone,
-  Send,
 } from 'lucide-react';
 import { BRAND, SERVICE_TYPE_OPTIONS, type ServiceType } from '../data/arasanData';
 import {
+  buildEnquiryPlainText,
+  buildGmailEnquiryUrl,
+  buildMailtoEnquiryUrl,
+  buildWhatsAppEnquiryUrl,
   submitEnquiry,
   validateEnquiryForm,
-  type EnquiryDeliveryStatus,
+  type EnquiryPayload,
   type EnquiryValidationErrors,
 } from '../services/enquiryService';
 
@@ -23,6 +26,24 @@ interface EnquirySectionProps {
   prefillServiceType: ServiceType;
   prefillMessage: string;
   prefillVersion: number;
+}
+
+interface SentReceipt {
+  channel: 'whatsapp' | 'email';
+  fullName: string;
+  mobileNumber: string;
+  serviceType: ServiceType;
+  message: string;
+  whatsappUrl: string;
+  gmailUrl: string;
+  mailtoUrl: string;
+  plainText: string;
+  referenceId?: string;
+}
+
+function isTouchMobileDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent);
 }
 
 export function EnquirySection({
@@ -39,26 +60,73 @@ export function EnquirySection({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<EnquiryValidationErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successReceipt, setSuccessReceipt] = useState<{
-    referenceId: string;
-    submittedAt: string;
-    serviceType: ServiceType;
-    delivery?: EnquiryDeliveryStatus;
-  } | null>(null);
+  const [sentReceipt, setSentReceipt] = useState<SentReceipt | null>(null);
+  const [copiedMessage, setCopiedMessage] = useState(false);
 
   const formOpenedAtRef = useRef<number>(Date.now());
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const mobileInputRef = useRef<HTMLInputElement | null>(null);
+  const messageInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const whatsappLinkRef = useRef<HTMLAnchorElement | null>(null);
 
-  // Sync external CTA selections (Gold Buying / Silver Buying / Doorstep Service)
+  const [contactEmail, setContactEmail] = useState<string>(BRAND.email);
+  const [contactWhatsApp, setContactWhatsApp] = useState<string>(BRAND.whatsapp.number);
+
+  const isMobileClient = useMemo(() => isTouchMobileDevice(), []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/contact-config', { headers: { Accept: 'application/json' } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { email?: string; whatsappNumber?: string } | null) => {
+        if (!active || !data) return;
+        if (typeof data.email === 'string' && data.email.includes('@')) {
+          setContactEmail(data.email.trim());
+        }
+        if (typeof data.whatsappNumber === 'string' && data.whatsappNumber.replace(/\D/g, '').length >= 10) {
+          setContactWhatsApp(data.whatsappNumber.trim());
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Live prefilled URLs so genuine <a> clicks navigate synchronously without popup blocking
+  const currentPayload = useMemo(
+    () => ({
+      fullName: fullName.trim(),
+      mobileNumber: mobileNumber.trim(),
+      serviceType,
+      message: message.trim(),
+    }),
+    [fullName, mobileNumber, serviceType, message]
+  );
+
+  const liveWhatsAppUrl = useMemo(
+    () => buildWhatsAppEnquiryUrl(currentPayload, contactWhatsApp),
+    [currentPayload, contactWhatsApp]
+  );
+  const liveMailtoUrl = useMemo(
+    () => buildMailtoEnquiryUrl(currentPayload, contactEmail),
+    [currentPayload, contactEmail]
+  );
+  const liveGmailUrl = useMemo(
+    () => buildGmailEnquiryUrl(currentPayload, contactEmail),
+    [currentPayload, contactEmail]
+  );
+  const primaryEmailHref = isMobileClient ? liveMailtoUrl : liveGmailUrl;
+
+  // Sync external CTA selections (Gold Selling / Silver Selling / Doorstep Service)
   useEffect(() => {
     if (prefillVersion === 0) return;
     setServiceType(prefillServiceType);
     if (prefillMessage) {
       setMessage(prefillMessage);
     }
-    setSuccessReceipt(null);
+    setSentReceipt(null);
     setSubmitError(null);
     setFieldErrors((prev) => ({ ...prev, serviceType: undefined }));
   }, [prefillServiceType, prefillMessage, prefillVersion]);
@@ -82,13 +150,8 @@ export function EnquirySection({
     };
   }, [dropdownOpen]);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (isSubmitting) return;
-
-    setSubmitError(null);
-
-    const payload = {
+  const validateAndFocus = (): EnquiryPayload | null => {
+    const payload: EnquiryPayload = {
       fullName: fullName.trim(),
       mobileNumber: mobileNumber.trim(),
       serviceType,
@@ -100,44 +163,102 @@ export function EnquirySection({
     const validation = validateEnquiryForm(payload);
     if (Object.keys(validation).length > 0) {
       setFieldErrors(validation);
-      setSubmitError('Please review the highlighted fields before submitting.');
-      return;
+      setSubmitError('Please fill in the highlighted fields before sending your enquiry.');
+      if (validation.fullName) {
+        nameInputRef.current?.focus();
+      } else if (validation.mobileNumber) {
+        mobileInputRef.current?.focus();
+      } else if (validation.message) {
+        messageInputRef.current?.focus();
+      }
+      return null;
     }
 
     setFieldErrors({});
-    setIsSubmitting(true);
+    setSubmitError(null);
+    return payload;
+  };
 
-    const result = await submitEnquiry(payload);
-    setIsSubmitting(false);
+  const finalizeDispatch = (channel: 'whatsapp' | 'email', payload: EnquiryPayload) => {
+    const receipt: SentReceipt = {
+      channel,
+      fullName: payload.fullName,
+      mobileNumber: payload.mobileNumber,
+      serviceType: payload.serviceType,
+      message: payload.message,
+      whatsappUrl: buildWhatsAppEnquiryUrl(payload, contactWhatsApp),
+      gmailUrl: buildGmailEnquiryUrl(payload, contactEmail),
+      mailtoUrl: buildMailtoEnquiryUrl(payload, contactEmail),
+      plainText: buildEnquiryPlainText(payload),
+    };
 
-    if (!result.ok || !result.referenceId) {
-      if (result.fieldErrors) {
-        setFieldErrors(result.fieldErrors);
-      }
-      setSubmitError(
-        result.error ||
-          'We could not send your enquiry right now. Please call us directly.'
-      );
-      return;
-    }
-
-    setSuccessReceipt({
-      referenceId: result.referenceId,
-      submittedAt: result.submittedAt || new Date().toISOString(),
-      serviceType,
-      delivery: result.delivery,
-    });
+    setSentReceipt(receipt);
     setFullName('');
     setMobileNumber('');
     setMessage('');
     setHoneypot('');
     formOpenedAtRef.current = Date.now();
+
+    // Non-blocking server log so customer handoff to WhatsApp/Email is never blocked or delayed
+    void submitEnquiry(payload).then((result) => {
+      if (result.ok && result.referenceId) {
+        setSentReceipt((prev) =>
+          prev ? { ...prev, referenceId: result.referenceId } : prev
+        );
+      }
+    });
+  };
+
+  const handleChannelClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    channel: 'whatsapp' | 'email'
+  ) => {
+    const payload = validateAndFocus();
+    if (!payload) {
+      e.preventDefault();
+      return;
+    }
+    // Allow native browser anchor navigation synchronously within user gesture
+    finalizeDispatch(channel, payload);
+  };
+
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const payload = validateAndFocus();
+    if (!payload) return;
+    // Pressing Enter inside an input triggers the genuine WhatsApp anchor synchronously
+    whatsappLinkRef.current?.click();
+  };
+
+  const handleCopyPlainText = async () => {
+    if (!sentReceipt) return;
+    try {
+      await navigator.clipboard.writeText(sentReceipt.plainText);
+      setCopiedMessage(true);
+      window.setTimeout(() => setCopiedMessage(false), 2600);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = sentReceipt.plainText;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'absolute';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        setCopiedMessage(true);
+        window.setTimeout(() => setCopiedMessage(false), 2600);
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
   };
 
   const handleReset = () => {
-    setSuccessReceipt(null);
+    setSentReceipt(null);
     setSubmitError(null);
     setFieldErrors({});
+    setCopiedMessage(false);
     formOpenedAtRef.current = Date.now();
     window.setTimeout(() => nameInputRef.current?.focus(), 60);
   };
@@ -168,12 +289,13 @@ export function EnquirySection({
               Let&apos;s Talk About Your Gold.
             </h2>
             <p className="mt-5 text-[17px] sm:text-[18.5px] leading-[1.65] text-white/70">
-              Connect with ARASAN for professional gold and silver selling enquiries.
+              Connect with ARASAN directly via WhatsApp or Email for professional gold and silver
+              selling enquiries.
             </p>
 
             <div className="mt-12 pt-8 border-t border-white/10 space-y-5">
               <p className="text-[12px] font-medium tracking-[0.14em] text-white/50">
-                Direct Phone Lines
+                Direct Contact
               </p>
               <div className="flex flex-col gap-3">
                 {BRAND.phones.map((phone) => (
@@ -195,6 +317,13 @@ export function EnquirySection({
                   <MessageCircle className="h-4 w-4 text-[#C6A66B]" />
                   WhatsApp {BRAND.whatsapp.display}
                 </a>
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="inline-flex items-center gap-3 text-[15.5px] font-medium text-white/85 transition-colors hover:text-[#E4D0A3] w-fit break-all"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-[#C6A66B]" />
+                  {contactEmail}
+                </a>
               </div>
               <p className="pt-2 text-[15.5px] sm:text-[16.5px] leading-[1.65] text-white/75 break-words">
                 {BRAND.fullAddress}
@@ -206,14 +335,14 @@ export function EnquirySection({
           <div className="lg:col-span-7">
             <div className="liquid-glass-panel rounded-3xl p-7 sm:p-10 lg:p-11">
               <AnimatePresence mode="wait">
-                {successReceipt ? (
+                {sentReceipt ? (
                   <motion.div
                     key="receipt"
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    className="py-6"
+                    className="py-4"
                     role="status"
                     aria-live="polite"
                   >
@@ -221,72 +350,100 @@ export function EnquirySection({
                       <CheckCircle2 className="h-6 w-6 text-[#E4D0A3]" />
                     </div>
 
-                    <h3 className="mt-6 text-[28px] sm:text-[32px] font-semibold tracking-[-0.025em] text-white">
-                      Enquiry Received
+                    <h3 className="mt-5 text-[28px] sm:text-[32px] font-semibold tracking-[-0.025em] text-white">
+                      {sentReceipt.channel === 'whatsapp'
+                        ? 'Opening WhatsApp Enquiry'
+                        : 'Opening Email Enquiry'}
                     </h3>
 
-                    <p className="mt-3 max-w-md text-[15.5px] leading-[1.65] text-white/75">
-                      Thank you for contacting {BRAND.tradeName}. Our team has logged your{' '}
-                      {successReceipt.serviceType.toLowerCase()} request and will get in touch
-                      promptly.
+                    <p className="mt-3 max-w-lg text-[15.5px] leading-[1.65] text-white/75">
+                      Your enquiry details for{' '}
+                      <span className="font-medium text-white">{sentReceipt.serviceType}</span> are
+                      prefilled and ready. If{' '}
+                      {sentReceipt.channel === 'whatsapp' ? 'WhatsApp' : 'your email window'} did
+                      not open automatically, use any direct button below.
                     </p>
 
-                    <div className="mt-7 rounded-2xl border border-white/12 bg-white/[0.04] p-5 space-y-2.5 text-[14px]">
+                    <div className="mt-6 rounded-2xl border border-white/12 bg-white/[0.04] p-5 space-y-2.5 text-[14px]">
+                      {sentReceipt.referenceId && (
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="text-white/55">Reference ID</span>
+                          <span className="font-mono font-medium text-[#E4D0A3] tabular-nums">
+                            {sentReceipt.referenceId}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between gap-4">
-                        <span className="text-white/55">Reference ID</span>
-                        <span className="font-mono font-medium text-[#E4D0A3] tabular-nums">
-                          {successReceipt.referenceId}
+                        <span className="text-white/55">Name</span>
+                        <span className="font-medium text-white text-right">
+                          {sentReceipt.fullName}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-white/55">Mobile</span>
+                        <span className="font-medium text-white tabular-nums text-right">
+                          {sentReceipt.mobileNumber}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-4">
                         <span className="text-white/55">Service Type</span>
-                        <span className="font-medium text-white">
-                          {successReceipt.serviceType}
+                        <span className="font-medium text-white text-right">
+                          {sentReceipt.serviceType}
                         </span>
                       </div>
-                      {successReceipt.delivery?.emailSent && (
-                        <div className="flex items-center justify-between gap-4 pt-1 border-t border-white/10">
-                          <span className="text-white/55">Email Notification</span>
-                          <span className="font-medium text-[#E4D0A3]">Delivered to Arasan</span>
-                        </div>
-                      )}
-                      {successReceipt.delivery?.whatsappSent && (
-                        <div className="flex items-center justify-between gap-4 pt-1 border-t border-white/10">
-                          <span className="text-white/55">WhatsApp Alert</span>
-                          <span className="font-medium text-[#E4D0A3]">Delivered to Arasan</span>
-                        </div>
-                      )}
                     </div>
 
-                    <div className="mt-8 flex flex-wrap items-center gap-3">
-                      {successReceipt.delivery?.whatsappUrl && (
-                        <a
-                          href={successReceipt.delivery.whatsappUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full bg-[#C6A66B] px-6 py-3 text-[13.5px] font-semibold text-[#050505] transition-colors hover:bg-[#E4D0A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4D0A3]"
-                        >
-                          <MessageCircle className="h-4 w-4" />
-                          {successReceipt.delivery.whatsappSent
-                            ? 'Open WhatsApp Chat'
-                            : 'Send via WhatsApp'}
-                        </a>
-                      )}
+                    <div className="mt-7 flex flex-wrap items-center gap-3">
+                      <a
+                        href={sentReceipt.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#C6A66B] px-6 py-3 text-[13.5px] font-semibold text-[#050505] transition-colors hover:bg-[#E4D0A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4D0A3]"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        Open WhatsApp
+                      </a>
 
-                      {successReceipt.delivery?.mailtoUrl && !successReceipt.delivery.emailSent && (
-                        <a
-                          href={successReceipt.delivery.mailtoUrl}
-                          className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-5 py-3 text-[13.5px] font-medium text-white transition-colors hover:border-[#C6A66B] hover:text-[#E4D0A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
-                        >
-                          <Mail className="h-4 w-4 text-[#C6A66B]" />
-                          Send via Gmail
-                        </a>
-                      )}
+                      <a
+                        href={sentReceipt.gmailUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border border-white/22 bg-white/[0.07] px-5 py-3 text-[13.5px] font-medium text-white transition-colors hover:border-[#C6A66B] hover:text-[#E4D0A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+                      >
+                        <Mail className="h-4 w-4 text-[#C6A66B]" />
+                        Open in Gmail
+                      </a>
+
+                      <a
+                        href={sentReceipt.mailtoUrl}
+                        className="inline-flex items-center gap-2 rounded-full border border-white/16 px-5 py-3 text-[13.5px] font-medium text-white/90 transition-colors hover:border-[#C6A66B] hover:text-[#E4D0A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+                      >
+                        <Mail className="h-4 w-4 text-[#C6A66B]" />
+                        Mail App
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyPlainText}
+                        className="inline-flex items-center gap-2 rounded-full border border-white/16 px-4 py-3 text-[13px] font-medium text-white/80 transition-colors hover:border-white/40 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+                      >
+                        {copiedMessage ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-[#E4D0A3]" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy Text
+                          </>
+                        )}
+                      </button>
 
                       <button
                         type="button"
                         onClick={handleReset}
-                        className="rounded-full border border-white/16 px-5 py-3 text-[13.5px] font-medium text-white/85 transition-colors hover:border-white/40 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+                        className="rounded-full border border-white/14 px-5 py-3 text-[13px] font-medium text-white/75 transition-colors hover:border-white/40 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
                       >
                         New Enquiry
                       </button>
@@ -298,7 +455,7 @@ export function EnquirySection({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    onSubmit={handleSubmit}
+                    onSubmit={handleFormSubmit}
                     noValidate
                     className="space-y-6"
                   >
@@ -340,6 +497,7 @@ export function EnquirySection({
                             if (fieldErrors.fullName) {
                               setFieldErrors((prev) => ({ ...prev, fullName: undefined }));
                             }
+                            if (submitError) setSubmitError(null);
                           }}
                           aria-invalid={Boolean(fieldErrors.fullName)}
                           aria-describedby={
@@ -371,6 +529,7 @@ export function EnquirySection({
                           Mobile Number <span className="text-[#C6A66B]">*</span>
                         </label>
                         <input
+                          ref={mobileInputRef}
                           id="enquiry-mobile"
                           name="mobileNumber"
                           type="tel"
@@ -385,6 +544,7 @@ export function EnquirySection({
                             if (fieldErrors.mobileNumber) {
                               setFieldErrors((prev) => ({ ...prev, mobileNumber: undefined }));
                             }
+                            if (submitError) setSubmitError(null);
                           }}
                           aria-invalid={Boolean(fieldErrors.mobileNumber)}
                           aria-describedby={
@@ -503,6 +663,7 @@ export function EnquirySection({
                         </span>
                       </div>
                       <textarea
+                        ref={messageInputRef}
                         id="enquiry-message"
                         name="message"
                         rows={4}
@@ -515,6 +676,7 @@ export function EnquirySection({
                           if (fieldErrors.message) {
                             setFieldErrors((prev) => ({ ...prev, message: undefined }));
                           }
+                          if (submitError) setSubmitError(null);
                         }}
                         aria-invalid={Boolean(fieldErrors.message)}
                         aria-describedby={fieldErrors.message ? 'error-message' : undefined}
@@ -535,7 +697,7 @@ export function EnquirySection({
                       )}
                     </div>
 
-                    {/* Server / form-level error message */}
+                    {/* Form-level validation notice */}
                     {submitError && (
                       <div
                         role="alert"
@@ -546,28 +708,37 @@ export function EnquirySection({
                       </div>
                     )}
 
-                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                      <p className="text-[12.5px] text-white/50">
-                        Your details are handled confidentially for your selling enquiry.
-                      </p>
+                    {/* Direct WhatsApp and Email sending controls */}
+                    <div className="pt-2 space-y-4">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <a
+                          ref={whatsappLinkRef}
+                          href={liveWhatsAppUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => handleChannelClick(e, 'whatsapp')}
+                          className="inline-flex flex-1 items-center justify-center gap-2.5 rounded-full bg-[#C6A66B] px-7 py-3.5 text-[14.5px] font-semibold text-[#050505] whitespace-nowrap transition-all duration-200 hover:bg-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4D0A3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+                        >
+                          <MessageCircle className="h-4 w-4 shrink-0" />
+                          Send via WhatsApp
+                        </a>
 
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#C6A66B] px-8 py-3.5 text-[14px] font-semibold text-[#050505] whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-[#E4D0A3] disabled:opacity-65 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4D0A3] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            Submitting...
-                          </>
-                        ) : (
-                          <>
-                            Submit Enquiry
-                            <Send className="h-3.5 w-3.5" />
-                          </>
-                        )}
-                      </button>
+                        <a
+                          href={primaryEmailHref}
+                          target={isMobileClient ? undefined : '_blank'}
+                          rel={isMobileClient ? undefined : 'noopener noreferrer'}
+                          onClick={(e) => handleChannelClick(e, 'email')}
+                          className="inline-flex flex-1 items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/[0.08] px-7 py-3.5 text-[14.5px] font-semibold text-white whitespace-nowrap transition-all duration-200 hover:border-[#C6A66B] hover:bg-white/[0.12] hover:text-[#E4D0A3] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
+                        >
+                          <Mail className="h-4 w-4 shrink-0 text-[#C6A66B]" />
+                          Send via Email
+                        </a>
+                      </div>
+
+                      <p className="text-[12.5px] text-white/50">
+                        Opens WhatsApp ({BRAND.whatsapp.display}) or Email ({contactEmail}) with
+                        your enquiry details prefilled.
+                      </p>
                     </div>
                   </motion.form>
                 )}

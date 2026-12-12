@@ -31,6 +31,7 @@ export const BRAND = {
     { display: '+91 99448 89242', href: 'tel:+919944889242' },
     { display: '+91 98653 38398', href: 'tel:+919865338398' },
   ],
+  email: 'arasangoldandsilver@gmail.com',
   whatsapp: {
     display: '+91 99448 89242',
     number: '919944889242',
